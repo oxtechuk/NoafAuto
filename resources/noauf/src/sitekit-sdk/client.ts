@@ -2,6 +2,7 @@ import axios from 'axios'
 import type {
   SkBlogPost,
   SkBlogPostDetail,
+  SkBookingPayload,
   SkBrand,
   SkCalculatorLeadPayload,
   SkCar,
@@ -81,5 +82,6 @@ export const SitekitApi = {
 
   contact: (payload: SkContactPayload) => post('/contact', payload),
   calculatorLead: (payload: SkCalculatorLeadPayload) => post('/calculator/lead', payload),
+  booking: (payload: SkBookingPayload) => post('/booking', payload),
   legalPage: (slug: string) => get<{ slug: string; title: string; content: string; updated_at?: string }>(`/legal/${encodeURIComponent(slug)}`),
 }

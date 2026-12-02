@@ -80,6 +80,25 @@ export async function submitCustomCarRequest(payload: CustomCarRequestPayload): 
       `الالتزامات: ${payload.obligations} (${payload.obligationType})`,
     ].join('\n')
 
+    // A showroom car becomes a real booking so it shows up in admin /admin/bookings.
+    if (isShowroom) {
+      return okFrom(
+        await SitekitApi.booking({
+          car_id: Number(payload.carId),
+          client_name: payload.name,
+          client_phone: payload.phone.replace(/\s/g, ''),
+          client_email: payload.email || undefined,
+          notes: details.slice(0, 1000),
+          booking_type: 'purchase',
+          location: payload.city || undefined,
+          salary: payload.salary || undefined,
+          monthly_obligations: payload.obligations || undefined,
+          employer_type: payload.sector || undefined,
+          preferred_color: payload.color || undefined,
+        })
+      )
+    }
+
     return okFrom(
       await SitekitApi.contact({
         name: payload.name,

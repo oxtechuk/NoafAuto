@@ -266,6 +266,22 @@ export interface SkContactPayload {
   message?: string
 }
 
+/** POST /booking — creates a Booking (shown in admin /admin/bookings). */
+export interface SkBookingPayload {
+  car_id: number
+  client_name: string
+  /** 05xxxxxxxx */
+  client_phone: string
+  client_email?: string
+  notes?: string
+  booking_type?: 'test_drive' | 'purchase' | 'inquiry'
+  location?: string
+  salary?: number
+  monthly_obligations?: number
+  employer_type?: string
+  preferred_color?: string
+}
+
 export interface SkCalculatorLeadPayload {
   /** first id = the car of the request (becomes the booking's car) */
   car_ids: number[]
