@@ -74,11 +74,18 @@ function Hero({ data }: { data?: SkHomeData | null }) {
             <p className="mt-6 max-w-[452px] text-lead text-silver whitespace-pre-line">
               {subtitle}
             </p>
-            <div className="mt-9 flex flex-wrap gap-5">
-              <Button to={primaryBtnUrl} className="h-[52px] min-w-[204px]">
+            <div className="mt-7 flex items-center gap-2.5 sm:mt-9 sm:flex-wrap sm:gap-5">
+              <Button
+                to={primaryBtnUrl}
+                className="h-10 flex-auto whitespace-nowrap max-sm:px-3 max-sm:text-[13px] sm:h-[52px] sm:flex-none sm:min-w-[204px]"
+              >
                 {primaryBtnText}
               </Button>
-              <Button to="/blog/car-finance-guide" variant="outline-dark" className="h-[52px] min-w-[232px]">
+              <Button
+                to="/blog/car-finance-guide"
+                variant="outline-dark"
+                className="h-10 flex-auto whitespace-nowrap max-sm:px-3 max-sm:text-[13px] sm:h-[52px] sm:flex-none sm:min-w-[232px]"
+              >
                 {t('home.exploreFinance')}
               </Button>
             </div>

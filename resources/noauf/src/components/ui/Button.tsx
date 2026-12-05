@@ -31,7 +31,9 @@ type Props = {
 } & ButtonHTMLAttributes<HTMLButtonElement>
 
 export default function Button({ variant = 'gold', to, href, className = '', children, ...rest }: Props) {
-  const cls = `inline-flex items-center justify-center gap-2 rounded-lg px-5 text-body font-bold transition-colors disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted ${variants[variant]} ${className}`
+  const hasDisplayOverride = /(?:^|\s)(hidden|block|inline-block|flex|inline-flex|grid|inline)(?:\s|$)/.test(className)
+  const displayCls = hasDisplayOverride ? '' : 'inline-flex '
+  const cls = `${displayCls}items-center justify-center gap-2 rounded-lg px-5 text-body font-bold transition-colors disabled:cursor-not-allowed disabled:bg-sand disabled:text-muted ${variants[variant]} ${className}`
   if (to) return <Link to={to} className={cls}>{children}</Link>
   if (href) return <a href={href} className={cls} target="_blank" rel="noreferrer">{children}</a>
   return (
