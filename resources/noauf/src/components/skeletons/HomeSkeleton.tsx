@@ -2,30 +2,23 @@ import Skeleton from '@/components/ui/Skeleton'
 
 const cardW = 'w-[300px] shrink-0 sm:w-[355px]'
 
-/** Same footprint as CarCard (355×450) so the page doesn't jump when cars arrive. */
+/** Same footprint as CarCard so the page doesn't jump when cars arrive. */
 export function CarCardSkeleton({ className = cardW }: { className?: string }) {
   return (
-    <div aria-hidden="true" className={`flex min-h-[450px] flex-col overflow-hidden rounded-2xl border border-line bg-cream ${className}`}>
-      <div className="px-5 pt-[18px]">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex-1 space-y-2">
-            <Skeleton className="h-3.5 w-24" />
-            <Skeleton className="h-6 w-40" />
-          </div>
-          <Skeleton className="h-5 w-16" />
-        </div>
-        <Skeleton className="mt-4 h-[150px] w-full rounded-xl" />
-      </div>
-      <div className="mt-4 flex flex-1 flex-col bg-ink px-5 pt-4 pb-5">
-        <Skeleton dark className="h-3 w-3/4" />
-        <div className="mt-4 h-px bg-ink-2" />
-        <div className="mt-4 flex justify-between">
+    <div aria-hidden="true" className={`flex min-h-[450px] flex-col overflow-hidden rounded-2xl border border-ink-2 bg-ink ${className}`}>
+      <Skeleton dark className="h-[215px] w-full rounded-none sm:h-[232px]" />
+      <div className="flex flex-1 flex-col bg-ink px-5 pt-3 pb-5">
+        <Skeleton dark className="h-3 w-24" />
+        <Skeleton dark className="mt-2 h-6 w-44" />
+        <Skeleton dark className="mt-2.5 h-3 w-3/4" />
+        <div className="my-3.5 h-px bg-ink-2" />
+        <div className="flex justify-between">
           <Skeleton dark className="h-7 w-24" />
           <Skeleton dark className="h-7 w-20" />
         </div>
-        <div className="mt-auto flex gap-5 pt-4">
-          <Skeleton dark className="h-[46px] flex-1" />
-          <Skeleton dark className="h-[46px] flex-1" />
+        <div className="mt-auto flex gap-3 pt-4">
+          <Skeleton dark className="h-[44px] flex-1" />
+          <Skeleton dark className="h-[44px] flex-1" />
         </div>
       </div>
     </div>
