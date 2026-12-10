@@ -23,7 +23,6 @@ export default function CarCard({ car, className = '' }: { car: Car; className?:
           loading="lazy"
           className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
         />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-ink to-transparent" />
 
         {(car.isNew || car.categoryLabel) && (
           <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
