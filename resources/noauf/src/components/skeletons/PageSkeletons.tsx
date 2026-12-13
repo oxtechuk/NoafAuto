@@ -134,12 +134,12 @@ export function CarDetailsSkeleton() {
       </section>
       <section className="bg-ink pt-4 pb-8">
         <div className="container-x">
-          <div className="grid gap-10 lg:grid-cols-[368px_1fr]">
+          <div className="grid gap-8 lg:grid-cols-[420px_1fr] xl:grid-cols-[460px_1fr]">
             <div>
-              <Skeleton dark className="aspect-[4/3] rounded-2xl sm:aspect-auto sm:h-[480px] lg:h-[520px]" />
+              <Skeleton dark className="aspect-[5/4] rounded-2xl" />
               <div className="mt-4 flex gap-3">
                 {range(4).map((i) => (
-                  <Skeleton key={i} dark className="aspect-[4/3] flex-1 rounded-lg" />
+                  <Skeleton key={i} dark className="aspect-[5/4] flex-1 rounded-xl" />
                 ))}
               </div>
             </div>

@@ -163,10 +163,10 @@ export default function CarDetails() {
       {/* Gallery + ownership */}
       <section className="bg-ink pt-2 pb-8 sm:pt-4">
         <div className="container-x">
-          <div className="grid gap-6 sm:gap-10 lg:grid-cols-[368px_1fr]">
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-[420px_1fr] lg:items-start xl:grid-cols-[460px_1fr] xl:gap-10">
             <div>
               <div
-                className="group relative aspect-[4/3] w-full select-none overflow-hidden rounded-2xl border border-ink-2 bg-ink-2 sm:aspect-auto sm:h-[480px] lg:h-[520px]"
+                className="group relative aspect-[5/4] w-full select-none overflow-hidden rounded-2xl border border-white/10 bg-ink-2 shadow-xl"
                 dir="ltr"
                 onMouseEnter={() => setIsPaused(true)}
                 onMouseLeave={() => setIsPaused(false)}
@@ -186,17 +186,11 @@ export default function CarDetails() {
                   style={{ transform: `translateX(-${active * 100}%)` }}
                 >
                   {slides.map((imgUrl, i) => (
-                    <div key={i} className="relative flex size-full shrink-0 items-center justify-center overflow-hidden bg-ink-2">
-                      <img
-                        src={imgUrl}
-                        alt=""
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-35 blur-2xl"
-                      />
+                    <div key={i} className="relative size-full shrink-0 overflow-hidden bg-ink-2">
                       <img
                         src={imgUrl}
                         alt={`${fullName} - ${i + 1}`}
-                        className="relative z-10 max-h-full max-w-full object-contain"
+                        className="size-full object-cover object-center"
                         loading={i === 0 ? 'eager' : 'lazy'}
                       />
                     </div>
@@ -244,52 +238,71 @@ export default function CarDetails() {
               </div>
 
               {slides.length > 1 && (
-                <div className="no-scrollbar mt-4 flex gap-3 overflow-x-auto sm:mt-[26px] sm:grid sm:grid-cols-4 sm:gap-4 lg:gap-[25px]">
+                <div className="no-scrollbar mt-4 flex gap-3 overflow-x-auto sm:mt-5 sm:grid sm:grid-cols-4 sm:gap-4">
                   {slides.map((g, i) => (
                     <button
                       key={i}
                       type="button"
                       onClick={() => setActive(i)}
-                      className={`relative aspect-[4/3] w-[92px] shrink-0 overflow-hidden rounded-lg bg-ink-2 sm:w-auto transition-all ${
+                      className={`relative aspect-[5/4] w-[96px] shrink-0 overflow-hidden rounded-xl bg-ink-2 sm:w-auto transition-all ${
                         i === active ? 'ring-2 ring-gold scale-[1.02]' : 'opacity-70 hover:opacity-100'
                       }`}
                     >
-                      <img src={g} alt="" className="size-full object-contain" />
+                      <img src={g} alt="" className="size-full object-cover object-center" />
                     </button>
                   ))}
                 </div>
               )}
             </div>
 
-            <aside className="rounded-2xl bg-ink-2 p-6 lg:order-first lg:self-start">
-              <h2 className="text-body font-bold text-gold">{t('car.ownership')}</h2>
-              <div className="mt-5 grid grid-cols-2 divide-x divide-silver/25 rtl:divide-x-reverse">
-                <div className="pe-3">
-                  <p className="text-tiny font-medium text-silver sm:text-small">{t('common.cash')}</p>
-                  <p className="mt-1.5 text-[28px] leading-[36px] font-extrabold text-white sm:text-[32px]">{num(car.cashPrice)}</p>
-                  <p className="mt-0.5 text-tiny text-silver sm:text-small">{t('common.currencyLong')}</p>
-                </div>
-                <div className="ps-4">
-                  <p className="text-tiny font-medium text-silver sm:text-small">{t('car.estimatedMonthly')}</p>
-                  <p className="mt-1.5 text-[28px] leading-[36px] font-extrabold text-gold sm:text-[32px]">{num(monthly)}</p>
-                  <p className="mt-0.5 text-tiny text-silver sm:text-small">{t('common.perMonth')}</p>
+            <aside className="rounded-2xl border border-white/10 bg-ink-2 p-6 shadow-xl sm:p-7 lg:order-first lg:self-start">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-body font-bold text-gold sm:text-lead">{t('car.ownership')}</h2>
+                <span className="rounded-full border border-gold/30 bg-ink px-3 py-1 text-tiny font-bold text-gold">
+                  {car.available ? t('common.available') : t('common.unavailable')} · {car.year}
+                </span>
+              </div>
+
+              <div className="mt-5 rounded-xl border border-white/10 bg-ink/60 p-4 sm:p-5">
+                <div className="grid grid-cols-2 divide-x divide-silver/20 rtl:divide-x-reverse">
+                  <div className="pe-3">
+                    <p className="text-tiny font-medium text-silver sm:text-small">{t('common.cash')}</p>
+                    <p className="mt-1.5 text-[26px] leading-[34px] font-extrabold text-white sm:text-[32px] sm:leading-[40px]">{num(car.cashPrice)}</p>
+                    <p className="mt-0.5 text-tiny text-silver sm:text-small">{t('common.currencyLong')}</p>
+                  </div>
+                  <div className="ps-4">
+                    <p className="text-tiny font-medium text-silver sm:text-small">{t('car.estimatedMonthly')}</p>
+                    <p className="mt-1.5 text-[26px] leading-[34px] font-extrabold text-gold sm:text-[32px] sm:leading-[40px]">{num(monthly)}</p>
+                    <p className="mt-0.5 text-tiny text-silver sm:text-small">{t('common.perMonth')}</p>
+                  </div>
                 </div>
               </div>
-              <div className="mt-5 flex gap-4">
-                <span className="flex h-8 w-[104px] items-center justify-center rounded bg-ink text-tiny font-medium text-silver">{t('common.monthsLong', { count: months })}</span>
-                <span className="flex h-8 flex-1 items-center justify-center rounded bg-ink text-tiny font-medium text-silver">{t('car.rate')}</span>
+
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <span className="flex h-10 items-center justify-center rounded-lg bg-ink px-3 text-tiny font-medium text-silver">{t('common.monthsLong', { count: months })}</span>
+                <span className="flex h-10 items-center justify-center rounded-lg bg-ink px-3 text-tiny font-medium text-silver">{t('car.rate')}</span>
               </div>
-              <Button to={requestCarUrl} className="mt-[25px] h-[52px] w-full">{t('car.applyNow')}</Button>
-              <Button to={requestCarUrl} className="mt-3 h-[46px] w-full border border-silver bg-transparent text-white hover:bg-white/5">{t('car.reserve')}</Button>
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                <a href={SITE.whatsappHref} target="_blank" rel="noreferrer" className="flex h-[38px] items-center justify-center gap-2 rounded-lg bg-whatsapp text-small text-white">
-                  <Icon name="whatsapp" size={22} />
+
+              <Button to={requestCarUrl} className="mt-6 h-[52px] w-full">{t('car.applyNow')}</Button>
+              <Button to={requestCarUrl} variant="outline-dark" className="mt-3 h-[48px] w-full border-silver/50 text-white hover:border-gold hover:bg-white/5">{t('car.reserve')}</Button>
+
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <a href={SITE.whatsappHref} target="_blank" rel="noreferrer" className="flex h-11 items-center justify-center gap-2 rounded-lg bg-whatsapp text-small font-bold text-white transition hover:opacity-90">
+                  <Icon name="whatsapp" size={20} />
                   {t('car.whatsapp')}
                 </a>
-                <a href={SITE.phoneHref} className="flex h-[38px] items-center justify-center gap-2 rounded-lg bg-ink text-small text-white">
+                <a href={SITE.phoneHref} className="flex h-11 items-center justify-center gap-2 rounded-lg border border-white/10 bg-ink text-small font-bold text-white transition hover:border-gold/50">
                   <Icon name="phone" size={16} />
                   {t('car.call')}
                 </a>
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-4 text-tiny text-silver">
+                <span>{car.fuelLabel}</span>
+                <span>·</span>
+                <span>{car.transmissionLabel}</span>
+                <span>·</span>
+                <span>{t('common.seats', { count: car.seats })}</span>
               </div>
             </aside>
           </div>
@@ -317,17 +330,11 @@ export default function CarDetails() {
           <div className="grid items-start gap-8 lg:grid-cols-[1fr_480px] lg:gap-12 xl:grid-cols-[1fr_540px]">
             {/* Visual side + Compare CTA (Sticky on desktop) */}
             <div className="lg:sticky lg:top-6 lg:order-2">
-              <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-line bg-ink-2 shadow-sm">
-                <img
-                  src={car.gallery.find((g) => g.endsWith('.jpg')) ?? car.image}
-                  alt=""
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-35 blur-2xl"
-                />
+              <div className="relative aspect-[5/4] w-full overflow-hidden rounded-2xl border border-line bg-ink-2 shadow-sm">
                 <img
                   src={car.gallery.find((g) => g.endsWith('.jpg')) ?? car.image}
                   alt={fullName}
-                  className="relative z-10 max-h-full max-w-full object-contain"
+                  className="size-full object-cover object-center"
                 />
               </div>
 
