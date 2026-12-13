@@ -14,6 +14,44 @@ import { monthlyPayment, num } from '@/lib/format'
 const DURATIONS = [12, 24, 36, 48, 60]
 const DOWN_PAYMENT_SHARE = 0.2
 
+interface DescriptionSection {
+  number: string
+  title: string
+  items: string[]
+}
+
+/** Parse structured numbered descriptions ("1. Title - item - item 2. Title ...") into clean sections. */
+function parseDescriptionSections(text?: string | null): DescriptionSection[] | null {
+  if (!text) return null
+  const normalized = text.replace(/\r\n/g, '\n').trim()
+  const markerRe = /(?:^|\s)(\d{1,2})\.\s+/g
+  const matches = [...normalized.matchAll(markerRe)]
+  if (matches.length < 2) return null
+
+  const sections: DescriptionSection[] = []
+  for (let i = 0; i < matches.length; i++) {
+    const num = matches[i][1]
+    const start = (matches[i].index ?? 0) + matches[i][0].length
+    const end = i + 1 < matches.length ? (matches[i + 1].index ?? normalized.length) : normalized.length
+    const chunk = normalized.slice(start, end).trim()
+    if (!chunk) continue
+
+    const parts = chunk
+      .split(/\s+-\s+|\n+/)
+      .map((s) => s.replace(/^[-•·\s]+|[.\s]+$/g, '').trim())
+      .filter(Boolean)
+
+    if (parts.length === 0) continue
+    sections.push({
+      number: num.padStart(2, '0'),
+      title: parts[0],
+      items: parts.slice(1),
+    })
+  }
+
+  return sections.length >= 2 ? sections : null
+}
+
 export default function CarDetails() {
   const { id = '' } = useParams()
   const { t } = useTranslation()
@@ -105,24 +143,30 @@ export default function CarDetails() {
     <>
       {/* Identity */}
       <section className="bg-ink">
-        <div className="container-x pt-6 pb-7">
-          <p className="text-small text-silver">
-            <Link to="/" className="hover:text-white">{t('nav.home')}</Link>&nbsp; / &nbsp;<Link to="/cars" className="hover:text-white">{t('nav.cars')}</Link>&nbsp; / &nbsp;{car.model}
+        <div className="container-x pt-5 pb-6 sm:pt-6 sm:pb-7">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-tiny text-silver sm:text-small">
+            <Link to="/" className="hover:text-white">{t('nav.home')}</Link>
+            <span>/</span>
+            <Link to="/cars" className="hover:text-white">{t('nav.cars')}</Link>
+            <span>/</span>
+            <span className="text-white/90">{car.model}</span>
           </p>
-          <p className="mt-[30px] text-lead text-gold">
+          <p className="mt-5 text-body text-gold sm:mt-[30px] sm:text-lead">
             {car.brand} · {car.year}
           </p>
-          <h1 className="mt-2.5 text-[40px] leading-[52px] font-extrabold text-white md:text-display md:leading-[76px]">{car.model}</h1>
+          <h1 className="mt-2 text-[28px] leading-[38px] font-extrabold text-white sm:mt-2.5 sm:text-[40px] sm:leading-[52px] md:text-display md:leading-[76px]">
+            {car.model}
+          </h1>
         </div>
       </section>
 
       {/* Gallery + ownership */}
-      <section className="bg-ink pt-4 pb-8">
+      <section className="bg-ink pt-2 pb-8 sm:pt-4">
         <div className="container-x">
-          <div className="grid gap-10 lg:grid-cols-[368px_1fr]">
+          <div className="grid gap-6 sm:gap-10 lg:grid-cols-[368px_1fr]">
             <div>
               <div
-                className="group relative h-[280px] w-full select-none overflow-hidden rounded-2xl bg-sand sm:h-[440px]"
+                className="group relative aspect-[4/3] w-full select-none overflow-hidden rounded-2xl border border-ink-2 bg-ink-2 sm:aspect-auto sm:h-[480px] lg:h-[520px]"
                 dir="ltr"
                 onMouseEnter={() => setIsPaused(true)}
                 onMouseLeave={() => setIsPaused(false)}
@@ -142,11 +186,17 @@ export default function CarDetails() {
                   style={{ transform: `translateX(-${active * 100}%)` }}
                 >
                   {slides.map((imgUrl, i) => (
-                    <div key={i} className="relative size-full shrink-0">
+                    <div key={i} className="relative flex size-full shrink-0 items-center justify-center overflow-hidden bg-ink-2">
+                      <img
+                        src={imgUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-35 blur-2xl"
+                      />
                       <img
                         src={imgUrl}
                         alt={`${fullName} - ${i + 1}`}
-                        className="size-full object-cover"
+                        className="relative z-10 max-h-full max-w-full object-contain"
                         loading={i === 0 ? 'eager' : 'lazy'}
                       />
                     </div>
@@ -200,11 +250,11 @@ export default function CarDetails() {
                       key={i}
                       type="button"
                       onClick={() => setActive(i)}
-                      className={`relative h-[65px] w-[80px] shrink-0 overflow-hidden rounded-lg sm:h-[98px] sm:w-auto transition-all ${
+                      className={`relative aspect-[4/3] w-[92px] shrink-0 overflow-hidden rounded-lg bg-ink-2 sm:w-auto transition-all ${
                         i === active ? 'ring-2 ring-gold scale-[1.02]' : 'opacity-70 hover:opacity-100'
                       }`}
                     >
-                      <img src={g} alt="" className="size-full object-cover" />
+                      <img src={g} alt="" className="size-full object-contain" />
                     </button>
                   ))}
                 </div>
@@ -250,11 +300,11 @@ export default function CarDetails() {
       {/* Highlights */}
       <section className="bg-cream">
         <div className="container-x">
-          <div className="grid grid-cols-2 gap-y-6 border-b border-line py-6 md:grid-cols-4 md:py-[25px]">
+          <div className="grid grid-cols-2 gap-y-5 border-b border-line py-5 md:grid-cols-4 md:py-[25px]">
             {highlights.map((h, i) => (
-              <div key={i} className={`px-5 ${i ? 'md:border-s md:border-line' : ''}`}>
-                <p className="text-small text-muted">{h.l}</p>
-                <p className="mt-2 text-h3 font-bold"><bdi>{h.v}</bdi></p>
+              <div key={i} className={`px-3 sm:px-5 ${i % 2 === 1 ? 'border-s border-line md:border-s' : ''} ${i ? 'md:border-s md:border-line' : ''}`}>
+                <p className="text-tiny text-muted sm:text-small">{h.l}</p>
+                <p className="mt-1.5 text-body font-bold sm:mt-2 sm:text-h3"><bdi>{h.v}</bdi></p>
               </div>
             ))}
           </div>
@@ -262,30 +312,90 @@ export default function CarDetails() {
       </section>
 
       {/* Overview */}
-      <section className="bg-cream py-12">
-        <div className="container-x grid gap-10 lg:grid-cols-[448px_1fr] lg:gap-16">
-          <div>
-            <h2 className="text-h2 font-bold whitespace-pre-line">{t('car.overviewTitle')}</h2>
-            <p className="mt-[26px] text-lead text-muted">{car.description ?? t('home.subtitle')}</p>
-            <button onClick={compareWith} className="mt-6 flex h-[52px] w-full items-center justify-between rounded-lg border border-line px-[18px] ps-6 text-body font-bold hover:bg-sand/60">
-              {t('car.compareWith')}
-              <Icon name="compare" size={24} />
-            </button>
-            <p className="mt-4 text-small text-muted">{t('car.chooseCompare')}</p>
+      <section className="bg-cream py-8 sm:py-12">
+        <div className="container-x">
+          <div className="grid items-start gap-8 lg:grid-cols-[1fr_480px] lg:gap-12 xl:grid-cols-[1fr_540px]">
+            {/* Visual side + Compare CTA (Sticky on desktop) */}
+            <div className="lg:sticky lg:top-6 lg:order-2">
+              <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-line bg-ink-2 shadow-sm">
+                <img
+                  src={car.gallery.find((g) => g.endsWith('.jpg')) ?? car.image}
+                  alt=""
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 size-full scale-110 object-cover opacity-35 blur-2xl"
+                />
+                <img
+                  src={car.gallery.find((g) => g.endsWith('.jpg')) ?? car.image}
+                  alt={fullName}
+                  className="relative z-10 max-h-full max-w-full object-contain"
+                />
+              </div>
+
+              <div className="mt-5 rounded-xl border border-line bg-white p-4 sm:p-5">
+                <button
+                  type="button"
+                  onClick={compareWith}
+                  className="flex h-12 w-full items-center justify-between rounded-lg border border-line bg-cream px-4 text-small font-bold text-ink transition hover:border-gold hover:bg-sand/60 sm:h-[52px] sm:px-5 sm:text-body"
+                >
+                  <span>{t('car.compareWith')}</span>
+                  <Icon name="compare" size={22} />
+                </button>
+                <p className="mt-3 text-tiny text-muted sm:text-small">{t('car.chooseCompare')}</p>
+              </div>
+            </div>
+
+            {/* Structured Overview Details */}
+            <div className="lg:order-1">
+              <h2 className="text-[26px] leading-[36px] font-bold whitespace-pre-line sm:text-h2">{t('car.overviewTitle')}</h2>
+              {(() => {
+                const sections = parseDescriptionSections(car.description)
+                if (sections) {
+                  return (
+                    <div className="mt-6 grid gap-4">
+                      {sections.map((sec) => (
+                        <div key={sec.number} className="rounded-xl border border-line bg-white p-4 shadow-xs sm:p-5">
+                          <div className="flex items-center gap-3 border-b border-line/70 pb-3">
+                            <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-ink text-tiny font-bold text-gold">
+                              {sec.number}
+                            </span>
+                            <h3 className="text-body font-bold text-ink sm:text-lead">{sec.title}</h3>
+                          </div>
+                          {sec.items.length > 0 && (
+                            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                              {sec.items.map((item, idx) => (
+                                <li key={idx} className="flex items-start gap-2 text-small leading-relaxed text-ink/85">
+                                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-gold" />
+                                  <span>{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )
+                }
+
+                return (
+                  <p className="mt-5 text-body leading-relaxed whitespace-pre-line text-muted sm:mt-[26px] sm:text-lead">
+                    {car.description ?? t('home.subtitle')}
+                  </p>
+                )
+              })()}
+            </div>
           </div>
-          <img src={car.gallery.find((g) => g.endsWith('.jpg')) ?? car.image} alt="" className="h-[320px] w-full rounded-2xl bg-sand object-cover" />
         </div>
       </section>
 
       {/* Technical specs */}
-      <section className="bg-white pt-10 pb-[68px]">
+      <section className="bg-white pt-8 pb-12 sm:pt-10 sm:pb-[68px]">
         <div className="container-x">
-          <h2 className="text-h2 font-bold">{t('car.specsTitle')}</h2>
-          <div className="mt-[42px] grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+          <h2 className="text-[26px] leading-[36px] font-bold sm:text-h2">{t('car.specsTitle')}</h2>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:mt-[42px] sm:gap-4 lg:grid-cols-4 lg:gap-6">
             {specs.map((s, i) => (
-              <div key={i} className="rounded-lg border border-line bg-cream px-6 pt-5 pb-6">
-                <p className="text-small text-muted">{s.l}</p>
-                <p className={`mt-2.5 text-h3 font-bold ${s.accent ? 'text-bronze' : ''}`}><bdi>{s.v}</bdi></p>
+              <div key={i} className="rounded-lg border border-line bg-cream px-4 py-4 sm:px-6 sm:pt-5 sm:pb-6">
+                <p className="text-tiny text-muted sm:text-small">{s.l}</p>
+                <p className={`mt-2 text-body font-bold sm:mt-2.5 sm:text-h3 ${s.accent ? 'text-bronze' : ''}`}><bdi>{s.v}</bdi></p>
               </div>
             ))}
           </div>
@@ -297,13 +407,13 @@ export default function CarDetails() {
         <section className="bg-cream pt-8 pb-10">
           <div className="container-x">
             <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-              <h2 className="text-h2 font-bold">{t('car.featuresTitle')}</h2>
+              <h2 className="text-[26px] leading-[36px] font-bold sm:text-h2">{t('car.featuresTitle')}</h2>
               <p className="text-small text-muted">{t('car.featuresSubtitle')}</p>
             </div>
-            <div className="mt-[26px] grid gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+            <div className="mt-6 grid gap-3 sm:mt-[26px] sm:gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
               {car.features.map((f, i) => (
-                <div key={i} className="flex h-24 items-start justify-between gap-4 rounded-lg border border-line bg-white px-5 pt-6">
-                  <p className="text-body font-bold">{f}</p>
+                <div key={i} className="flex min-h-[84px] items-start justify-between gap-4 rounded-lg border border-line bg-white px-4 py-5 sm:px-5">
+                  <p className="text-small font-bold sm:text-body">{f}</p>
                   <span className="text-tiny font-medium text-bronze">{String(i + 1).padStart(2, '0')}</span>
                 </div>
               ))}
@@ -313,36 +423,36 @@ export default function CarDetails() {
       )}
 
       {/* Ownership options */}
-      <section className="bg-sand pt-9 pb-9">
+      <section className="bg-sand py-8 sm:pt-9 sm:pb-9">
         <div className="container-x">
-          <h2 className="text-h2 font-bold">{t('car.planTitle')}</h2>
-          <div className="mt-[22px] flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+          <h2 className="text-[26px] leading-[36px] font-bold sm:text-h2">{t('car.planTitle')}</h2>
+          <div className="mt-5 flex flex-col gap-6 sm:mt-[22px] sm:gap-8 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <p className="text-small text-muted">{t('car.duration')}</p>
-              <div className="mt-4 flex flex-wrap gap-3">
+              <div className="mt-3 flex flex-wrap gap-2.5 sm:mt-4 sm:gap-3">
                 {DURATIONS.map((m) => (
-                  <button key={m} onClick={() => setMonths(m)} className={`h-9 w-[62px] rounded-lg text-body font-bold transition ${m === months ? 'bg-ink text-white' : 'bg-cream text-ink hover:bg-white'}`}>
+                  <button key={m} onClick={() => setMonths(m)} className={`h-9 min-w-[54px] px-3 rounded-lg text-small font-bold transition sm:w-[62px] sm:text-body ${m === months ? 'bg-ink text-white' : 'bg-cream text-ink hover:bg-white'}`}>
                     {m}
                   </button>
                 ))}
               </div>
             </div>
-            <div className="flex flex-wrap gap-5">
-              <Button to="/contact" variant="outline-bronze" className="h-[52px] w-[202px]">{t('common.contactTeam')}</Button>
-              <Button to={financeUrl} variant="dark" className="h-[52px] w-[210px]">{t('common.calculator')}</Button>
+            <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-5">
+              <Button to="/contact" variant="outline-bronze" className="h-11 px-3 text-small sm:h-[52px] sm:w-[202px] sm:text-body">{t('common.contactTeam')}</Button>
+              <Button to={financeUrl} variant="dark" className="h-11 px-3 text-small sm:h-[52px] sm:w-[210px] sm:text-body">{t('common.calculator')}</Button>
             </div>
           </div>
         </div>
       </section>
 
       {/* Similar */}
-      <section className="bg-cream pt-10 pb-8">
+      <section className="bg-cream pt-8 pb-8 sm:pt-10">
         <div className="container-x">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-h2 font-bold">{t('car.similarTitle')}</h2>
-            <Button to="/cars" variant="outline" className="h-12 w-[176px]">{t('common.allCars')}</Button>
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <h2 className="text-[24px] leading-[32px] font-bold sm:text-h2">{t('car.similarTitle')}</h2>
+            <Button to="/cars" variant="outline" className="h-10 px-4 text-small sm:h-12 sm:w-[176px] sm:text-body">{t('common.allCars')}</Button>
           </div>
-          <div className="mt-[30px] grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-[43px]">
+          <div className="mt-6 grid gap-6 sm:mt-[30px] md:grid-cols-2 lg:grid-cols-3 lg:gap-[43px]">
             {(similar ?? []).map((c) => (
               <CarCard key={c.id} car={c} />
             ))}

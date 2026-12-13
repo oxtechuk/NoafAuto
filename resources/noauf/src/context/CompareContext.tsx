@@ -1,19 +1,31 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 
-/** Up to two car ids selected for comparison, persisted in localStorage. */
-type Ctx = { ids: string[]; toggle: (id: string) => void; has: (id: string) => boolean; set: (ids: string[]) => void }
+/** Up to two unique car ids selected for comparison, persisted in localStorage. */
+type Ctx = {
+  ids: string[]
+  toggle: (id: string) => void
+  has: (id: string) => boolean
+  set: (ids: string[]) => void
+  clear: () => void
+}
 
 const CompareContext = createContext<Ctx | null>(null)
 const KEY = 'compare'
 
+function sanitizeIds(list: unknown): string[] {
+  if (!Array.isArray(list)) return []
+  return Array.from(new Set(list.filter((x): x is string => typeof x === 'string' && x.trim().length > 0))).slice(0, 2)
+}
+
 export function CompareProvider({ children }: { children: ReactNode }) {
-  const [ids, setIds] = useState<string[]>(() => {
+  const [ids, setIdsState] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem(KEY) ?? '[]')
+      return sanitizeIds(JSON.parse(localStorage.getItem(KEY) ?? '[]'))
     } catch {
       return []
     }
   })
+
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(ids))
@@ -22,10 +34,28 @@ export function CompareProvider({ children }: { children: ReactNode }) {
     }
   }, [ids])
 
-  const toggle = (id: string) =>
-    setIds((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id].slice(-2)))
+  const set = useCallback((next: string[]) => {
+    setIdsState(sanitizeIds(next))
+  }, [])
 
-  return <CompareContext.Provider value={{ ids, toggle, has: (id) => ids.includes(id), set: setIds }}>{children}</CompareContext.Provider>
+  const clear = useCallback(() => {
+    setIdsState([])
+  }, [])
+
+  const toggle = useCallback(
+    (id: string) =>
+      setIdsState((cur) => {
+        const clean = sanitizeIds(cur)
+        return clean.includes(id) ? clean.filter((x) => x !== id) : [...clean, id].slice(-2)
+      }),
+    [],
+  )
+
+  return (
+    <CompareContext.Provider value={{ ids, toggle, has: (id) => ids.includes(id), set, clear }}>
+      {children}
+    </CompareContext.Provider>
+  )
 }
 
 export function useCompare() {

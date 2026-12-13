@@ -136,10 +136,10 @@ export function CarDetailsSkeleton() {
         <div className="container-x">
           <div className="grid gap-10 lg:grid-cols-[368px_1fr]">
             <div>
-              <Skeleton dark className="h-[280px] rounded-2xl sm:h-[440px]" />
+              <Skeleton dark className="aspect-[4/3] rounded-2xl sm:aspect-auto sm:h-[480px] lg:h-[520px]" />
               <div className="mt-4 flex gap-3">
                 {range(4).map((i) => (
-                  <Skeleton key={i} dark className="h-16 flex-1 rounded-lg" />
+                  <Skeleton key={i} dark className="aspect-[4/3] flex-1 rounded-lg" />
                 ))}
               </div>
             </div>

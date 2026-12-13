@@ -58,7 +58,8 @@ const toNumber = (value: unknown): number => {
 }
 
 export function toCar(c: SkCar | SkCarDetail): Car {
-  carIds.set(c.slug, c.id)
+  const id = c.slug || String(c.id)
+  carIds.set(id, c.id)
 
   const fuel = (FUELS.includes(c.specs?.fuel as FuelType) ? c.specs?.fuel : 'petrol') as FuelType
   const categorySlug = c.category?.slug ?? c.type ?? ''
@@ -67,7 +68,7 @@ export function toCar(c: SkCar | SkCarDetail): Car {
   const gallery = [...(detail.exterior_images ?? []), ...(detail.interior_images ?? [])]
 
   return {
-    id: c.slug,
+    id,
     refId: c.id,
     brand: c.brand?.name ?? '',
     model: c.name,
