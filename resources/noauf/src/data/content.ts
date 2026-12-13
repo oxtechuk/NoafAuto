@@ -190,7 +190,7 @@ export const faqs = [
   {
     id: 'f4',
     question: { ar: 'ما هي أقصى مدة للتمويل؟', en: 'What is the maximum financing term?' },
-    answer: { ar: 'تصل مدة التمويل عادةً إلى 60 شهرًا، وقد تمتد لدى بعض الجهات حتى 84 شهرًا.', en: 'Terms usually go up to 60 months, and some providers extend to 84 months.' },
+    answer: { ar: 'تصل مدة التمويل حتى 60 شهرًا.', en: 'Financing terms go up to 60 months.' },
   },
   {
     id: 'f5',

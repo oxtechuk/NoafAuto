@@ -88,7 +88,7 @@ class HomeSectionSeeder extends Seeder
                 'title' => ['ar' => 'استلم سيارتك في 4 خطوات', 'en' => 'Receive your car in 4 steps'],
                 'subtitle' => ['ar' => 'أربع خطوات بسيطة تفصلك عن سيارتك القادمة', 'en' => 'Four simple steps to your next car'],
                 'button_text' => ['ar' => 'احسب قسطك الآن', 'en' => 'Calculate your installment'],
-                'button_url' => '/calculator',
+                'button_url' => '/finance/calculator',
             ],
             ['key' => 'footer', 'sort_order' => 10],
         ];
@@ -119,7 +119,7 @@ class HomeSectionSeeder extends Seeder
                 'image_desktop' => $this->localImage('eid.png'),
                 'image_mobile' => $this->localImage('eid.png'),
                 'button_text' => ['ar' => 'احسب قسطك الآن', 'en' => 'Calculate now'],
-                'button_url' => '/calculator',
+                'button_url' => '/finance/calculator',
                 'sort_order' => 2,
             ],
         ];
@@ -135,10 +135,10 @@ class HomeSectionSeeder extends Seeder
             [
                 'type' => 'large',
                 'title' => ['ar' => 'تمويل السيارات', 'en' => 'Car Financing'],
-                'subtitle' => ['ar' => 'خطط تمويل مرنة تصل حتى 84 شهراً', 'en' => 'Flexible plans up to 84 months'],
+                'subtitle' => ['ar' => 'خطط تمويل مرنة تصل حتى 60 شهراً', 'en' => 'Flexible plans up to 60 months'],
                 'image' => $this->localImage('car1.png'),
                 'button_text' => ['ar' => 'ابدأ الآن', 'en' => 'Get started'],
-                'button_url' => '/calculator',
+                'button_url' => '/finance/calculator',
                 'sort_order' => 1,
             ],
             [
@@ -217,9 +217,9 @@ class HomeSectionSeeder extends Seeder
         Setting::updateOrCreate(
             ['key' => 'footer_service_links'],
             ['value' => [
-                ['title' => ['ar' => 'تمويل السيارات', 'en' => 'Car Financing'], 'url' => '/calculator'],
+                ['title' => ['ar' => 'تمويل السيارات', 'en' => 'Car Financing'], 'url' => '/finance/calculator'],
                 ['title' => ['ar' => 'شراء نقدي', 'en' => 'Cash Purchase'], 'url' => '/cars'],
-                ['title' => ['ar' => 'حجز السيارات', 'en' => 'Car Booking'], 'url' => '/booking'],
+                ['title' => ['ar' => 'حجز السيارات', 'en' => 'Car Booking'], 'url' => '/request-car'],
                 ['title' => ['ar' => 'طلب مخصص', 'en' => 'Custom Order'], 'url' => '/contact'],
             ]]
         );

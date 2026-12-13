@@ -11,7 +11,7 @@ import { useCompare } from '@/context/CompareContext'
 import { getCar, getSimilarCars } from '@/services/cars'
 import { monthlyPayment, num } from '@/lib/format'
 
-const DURATIONS = [24, 36, 48, 60, 72, 84]
+const DURATIONS = [12, 24, 36, 48, 60]
 const DOWN_PAYMENT_SHARE = 0.2
 
 export default function CarDetails() {
@@ -213,14 +213,19 @@ export default function CarDetails() {
 
             <aside className="rounded-2xl bg-ink-2 p-6 lg:order-first lg:self-start">
               <h2 className="text-body font-bold text-gold">{t('car.ownership')}</h2>
-              <p className="mt-6 text-small text-silver">{t('common.cash')}</p>
-              <p className="mt-[7px] text-h1 font-extrabold text-white">{num(car.cashPrice)}</p>
-              <p className="text-small text-silver">{t('common.currencyLong')}</p>
-              <div className="mt-4 h-px bg-silver" />
-              <p className="mt-[21px] text-small text-silver">{t('car.estimatedMonthly')}</p>
-              <p className="mt-1.5 text-h1 font-extrabold text-gold">{num(monthly)}</p>
-              <p className="mt-1 text-small text-silver">{t('common.perMonth')}</p>
-              <div className="mt-4 flex gap-4">
+              <div className="mt-5 grid grid-cols-2 divide-x divide-silver/25 rtl:divide-x-reverse">
+                <div className="pe-3">
+                  <p className="text-tiny font-medium text-silver sm:text-small">{t('common.cash')}</p>
+                  <p className="mt-1.5 text-[28px] leading-[36px] font-extrabold text-white sm:text-[32px]">{num(car.cashPrice)}</p>
+                  <p className="mt-0.5 text-tiny text-silver sm:text-small">{t('common.currencyLong')}</p>
+                </div>
+                <div className="ps-4">
+                  <p className="text-tiny font-medium text-silver sm:text-small">{t('car.estimatedMonthly')}</p>
+                  <p className="mt-1.5 text-[28px] leading-[36px] font-extrabold text-gold sm:text-[32px]">{num(monthly)}</p>
+                  <p className="mt-0.5 text-tiny text-silver sm:text-small">{t('common.perMonth')}</p>
+                </div>
+              </div>
+              <div className="mt-5 flex gap-4">
                 <span className="flex h-8 w-[104px] items-center justify-center rounded bg-ink text-tiny font-medium text-silver">{t('common.monthsLong', { count: months })}</span>
                 <span className="flex h-8 flex-1 items-center justify-center rounded bg-ink text-tiny font-medium text-silver">{t('car.rate')}</span>
               </div>

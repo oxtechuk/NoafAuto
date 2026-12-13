@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Layout from '@/components/layout/Layout'
 import { CompareProvider } from '@/context/CompareContext'
 import Home from '@/pages/Home'
@@ -33,7 +33,9 @@ export default function App() {
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/finance/calculator" element={<FinanceCalculator />} />
+          <Route path="/calculator" element={<Navigate to="/finance/calculator" replace />} />
           <Route path="/request-car" element={<CustomRequest />} />
+          <Route path="/booking" element={<Navigate to="/request-car" replace />} />
           <Route path="/privacy" element={<LegalPage slug="privacy" />} />
           <Route path="/terms" element={<LegalPage slug="terms" />} />
           <Route path="/legal/:slug" element={<LegalPage />} />

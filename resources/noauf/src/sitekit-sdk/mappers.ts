@@ -260,4 +260,4 @@ export const toContactSubject = (topic: string): SkContactSubject => TOPIC_SUBJE
 
 /** Sitekit's calculator accepts these terms only; snap to the nearest. */
 export const toPeriodMonths = (months: number): number =>
-  [12, 24, 36, 48, 60, 72, 84].reduce((best, m) => (Math.abs(m - months) < Math.abs(best - months) ? m : best), 60)
+  [12, 24, 36, 48, 60].reduce((best, m) => (Math.abs(m - months) < Math.abs(best - months) ? m : best), 60)

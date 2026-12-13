@@ -14,7 +14,7 @@ class CalculateInstallmentTool implements AssistantTool
     /** Typical Saudi debt-burden ratio used for the indicative eligibility check. */
     private const DEBT_BURDEN_RATIO = 0.33;
 
-    private const TERMS = [12, 24, 36, 48, 60, 72, 84];
+    private const TERMS = [12, 24, 36, 48, 60];
 
     public function __construct(private readonly CalculatorService $calculator) {}
 
@@ -33,7 +33,7 @@ class CalculateInstallmentTool implements AssistantTool
                 'properties' => [
                     'slug' => ['type' => 'STRING', 'description' => 'معرّف السيارة (slug)'],
                     'down_payment' => ['type' => 'NUMBER', 'description' => 'الدفعة الأولى بالريال (0 لو بدون دفعة)'],
-                    'months' => ['type' => 'INTEGER', 'description' => 'مدة التمويل بالأشهر (12 إلى 84)'],
+                    'months' => ['type' => 'INTEGER', 'description' => 'مدة التمويل بالأشهر (12 إلى 60)'],
                     'bank' => ['type' => 'STRING', 'description' => 'اسم البنك إن حدده العميل (اختياري)'],
                     'salary' => ['type' => 'NUMBER', 'description' => 'الراتب الشهري للعميل إن ذكره (اختياري)'],
                     'monthly_obligations' => ['type' => 'NUMBER', 'description' => 'الالتزامات الشهرية الحالية إن ذكرها (اختياري)'],

@@ -11,7 +11,7 @@ import { saveFinanceLead, submitFinanceRequest } from '@/services/forms'
 import { monthlyPayment, num, sar } from '@/lib/format'
 import { COLORS, PHONE_RE } from '@/lib/constants'
 
-const DURATIONS = [24, 36, 48, 60, 72, 84]
+const DURATIONS = [12, 24, 36, 48, 60]
 const DEFAULT_CAR = 'mercedes-s500-4matic'
 
 export default function FinanceCalculator() {
@@ -192,7 +192,7 @@ export default function FinanceCalculator() {
               />
 
               <p className="mt-[30px] text-body font-bold">{t('finance.duration')}</p>
-              <div className="mt-[13px] grid grid-cols-3 gap-3 sm:grid-cols-6 sm:gap-4">
+              <div className="mt-[13px] grid grid-cols-3 gap-3 sm:grid-cols-5 sm:gap-4">
                 {DURATIONS.map((m) => (
                   <button key={m} onClick={() => setMonths(m)} className={`h-12 rounded-lg text-body font-bold transition ${m === months ? 'bg-ink text-gold' : 'bg-cream text-muted hover:bg-sand'}`}>
                     {t('common.months', { count: m })}

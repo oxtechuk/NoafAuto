@@ -17,6 +17,25 @@ import { sar } from '@/lib/format'
 
 const cardW = 'w-[300px] shrink-0 snap-start sm:w-[355px]'
 
+/** Normalize legacy/CMS route paths (e.g. /calculator -> /finance/calculator) */
+function normalizeStoreUrl(url?: string | null, fallback = '/cars'): string {
+  const raw = (url ?? '').trim()
+  if (!raw) return fallback
+  if (/^(https?:|tel:|mailto:|#)/i.test(raw)) return raw
+  const normalized = raw.startsWith('/') ? raw : `/${raw}`
+  if (normalized === '/calculator' || normalized.startsWith('/calculator?')) {
+    return normalized.replace('/calculator', '/finance/calculator')
+  }
+  if (normalized === '/booking' || normalized.startsWith('/booking?')) {
+    return normalized.replace('/booking', '/request-car')
+  }
+  return normalized
+}
+
+function isExternalUrl(url: string): boolean {
+  return /^(https?:|tel:|mailto:)/i.test(url)
+}
+
 /**
  * Everything on this page comes from GET /home (inlined in the HTML on first visit).
  * The per-section requests below are fallbacks only: they run when /home failed or a list is empty.
@@ -59,7 +78,7 @@ function Hero({ data }: { data?: SkHomeData | null }) {
   const title = activeSlide?.title || heroSection?.title || t('home.title')
   const subtitle = activeSlide?.description || activeSlide?.subtitle || heroSection?.subtitle || t('home.subtitle')
   const primaryBtnText = activeSlide?.button_text || heroSection?.button_text || t('home.exploreCars')
-  const primaryBtnUrl = activeSlide?.button_url || heroSection?.button_url || '/cars'
+  const primaryBtnUrl = normalizeStoreUrl(activeSlide?.button_url || heroSection?.button_url, '/cars')
   const slideImage = activeSlide?.image_desktop || activeSlide?.image || data?.hero?.image || asset('/images/cars/cayenne-gts.png')
 
   return (
@@ -282,7 +301,7 @@ function LatestCars({ data }: { data?: SkHomeData | null }) {
   const title = section?.title || t('home.latestTitle')
   const subtitle = section?.subtitle || t('home.latestSubtitle')
   const btnText = section?.button_text || t('common.viewAllCars')
-  const btnUrl = section?.button_url || '/cars'
+  const btnUrl = normalizeStoreUrl(section?.button_url, '/cars')
 
   const cars = (data?.featured_cars && data.featured_cars.length > 0)
     ? data.featured_cars.map(toCar)
@@ -326,14 +345,16 @@ function Services({ data }: { data?: SkHomeData | null }) {
             {promoCards.map((card, idx) => {
               const isGold = idx === 0 || card.type === 'large'
               const num = String(idx + 1).padStart(2, '0')
-              return (
-                <Link
-                  key={card.id || num}
-                  to={card.button_url || '/cars'}
-                  className={`group flex min-h-[270px] flex-col rounded-2xl p-6 transition hover:-translate-y-1 ${
-                    isGold ? 'bg-gold' : 'bg-ink-2'
-                  }`}
-                >
+              const cardUrl = normalizeStoreUrl(card.button_url, '/cars')
+              const cardSubtitle = (card.subtitle ?? '')
+                .replace(/84\s*شهراً/g, '60 شهراً')
+                .replace(/84\s*شهرًا/g, '60 شهرًا')
+                .replace(/84\s*months/gi, '60 months')
+              const cardClassName = `group flex min-h-[270px] flex-col rounded-2xl p-6 transition hover:-translate-y-1 ${
+                isGold ? 'bg-gold' : 'bg-ink-2'
+              }`
+              const cardInner = (
+                <>
                   <div className="flex items-center justify-between">
                     {card.badge ? (
                       <span className={`rounded-full px-2.5 py-0.5 text-tiny font-bold ${isGold ? 'bg-ink text-gold' : 'bg-gold text-ink'}`}>
@@ -343,7 +364,7 @@ function Services({ data }: { data?: SkHomeData | null }) {
                     <p className={`text-h2 font-bold ${isGold ? 'text-bronze' : 'text-silver'}`}>{num}</p>
                   </div>
                   <h3 className={`mt-2.5 text-h3 font-bold ${isGold ? 'text-ink' : 'text-white'}`}>{card.title}</h3>
-                  <p className={`mt-3 text-lead whitespace-pre-line ${isGold ? 'text-ink' : 'text-silver'}`}>{card.subtitle}</p>
+                  <p className={`mt-3 text-lead whitespace-pre-line ${isGold ? 'text-ink' : 'text-silver'}`}>{cardSubtitle}</p>
                   <div className="mt-auto flex items-center justify-between pt-6">
                     <span className={`text-body font-bold ${isGold ? 'text-ink' : 'text-white'}`}>
                       {card.button_text || t('common.explore', { defaultValue: 'اكتشف المزيد' })}
@@ -356,6 +377,21 @@ function Services({ data }: { data?: SkHomeData | null }) {
                       <Icon name="chevron-right" size={20} />
                     </span>
                   </div>
+                </>
+              )
+              return isExternalUrl(cardUrl) ? (
+                <a
+                  key={card.id || num}
+                  href={cardUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cardClassName}
+                >
+                  {cardInner}
+                </a>
+              ) : (
+                <Link key={card.id || num} to={cardUrl} className={cardClassName}>
+                  {cardInner}
                 </Link>
               )
             })}
@@ -404,14 +440,14 @@ function SelectedOffers({ data }: { data?: SkHomeData | null }) {
   const title = section?.title || t('home.offersTitle')
   const subtitle = section?.subtitle || t('home.offersSubtitle')
   const btnText = section?.button_text || t('common.viewAllCars')
-  const btnUrl = section?.button_url || '/offers'
+  const btnUrl = normalizeStoreUrl(section?.button_url, '/offers')
 
   const banner = data?.featured_section
   const bannerLabel = banner?.badge || t('home.editLabel')
   const bannerTitle = banner?.title || t('home.editTitle')
   const bannerText = banner?.description || banner?.subtitle || t('home.editText')
   const bannerAction = banner?.button_text || t('home.editAction')
-  const bannerUrl = banner?.button_url || '/offers'
+  const bannerUrl = normalizeStoreUrl(banner?.button_url, '/offers')
 
   const cars = (data?.offer_cars && data.offer_cars.length > 0)
     ? data.offer_cars.map(toCar)

@@ -137,8 +137,8 @@ final class HomeApiService
             'image' => $slide->image_desktop,
             'image_desktop' => $slide->image_desktop,
             'image_mobile' => $slide->image_mobile,
-            'link' => $slide->button_url, // kept for backward compatibility with existing consumers
-            'button_url' => $slide->button_url,
+            'link' => $this->normalizeStoreUrl($slide->button_url), // kept for backward compatibility with existing consumers
+            'button_url' => $this->normalizeStoreUrl($slide->button_url),
             'button_text' => $slide->button_text,
             'badge' => $slide->badge,
         ])->values()->all();
@@ -239,10 +239,10 @@ final class HomeApiService
             'id' => $card->id,
             'type' => $card->type,
             'title' => $card->title,
-            'subtitle' => $card->subtitle,
+            'subtitle' => str_replace(['84 شهراً', '84 شهرًا', '84 months'], ['60 شهراً', '60 شهرًا', '60 months'], (string) ($card->subtitle ?? '')),
             'image' => $card->image,
             'button_text' => $card->button_text,
-            'button_url' => $card->button_url,
+            'button_url' => $this->normalizeStoreUrl($card->button_url),
             'badge' => $card->badge,
         ])->values()->all();
     }
@@ -256,7 +256,24 @@ final class HomeApiService
             'description' => $banner->description,
             'image' => $banner->image,
             'button_text' => $banner->button_text,
-            'button_url' => $banner->button_url,
+            'button_url' => $this->normalizeStoreUrl($banner->button_url),
         ])->values()->all();
+    }
+
+    private function normalizeStoreUrl(?string $url): ?string
+    {
+        if (! $url) {
+            return $url;
+        }
+
+        $trimmed = trim($url);
+        if (str_starts_with($trimmed, '/calculator')) {
+            return '/finance'.$trimmed;
+        }
+        if (str_starts_with($trimmed, '/booking')) {
+            return '/request-car'.substr($trimmed, strlen('/booking'));
+        }
+
+        return $trimmed;
     }
 }
