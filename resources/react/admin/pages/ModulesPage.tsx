@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { apiClient } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { stripAdminPrefix } from '../lib/adminPath';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 
@@ -199,9 +200,9 @@ export const ModulesPage: React.FC = () => {
     }, [modules, search, statusFilter, t]);
 
     const getSettingsPath = (m: ModuleDescriptor): string => {
-        if (m.key === 'whatsapp') return '/admin/settings?tab=module:whatsapp';
-        if (m.admin?.path) return m.admin.path;
-        return `/admin/settings?tab=module:${m.key}`;
+        if (m.key === 'whatsapp') return '/settings?tab=module:whatsapp';
+        if (m.admin?.path) return stripAdminPrefix(m.admin.path);
+        return `/settings?tab=module:${m.key}`;
     };
 
     return (

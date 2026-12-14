@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { adminUrl } from '../lib/adminPath';
 import {
     Settings as SettingsIcon,
     Save,
@@ -118,7 +119,7 @@ export const SettingsPage: React.FC = () => {
     const isAdmin = hasRole('admin');
     const { safeMode, setSafeMode, resetToFactoryDefaults } = useThemeShield();
     const location = useLocation();
-    const isCmsMode = location.pathname.startsWith('/admin/content/');
+    const isCmsMode = location.pathname.startsWith('/content/');
     const [searchParams, setSearchParams] = useSearchParams();
 
     const initialTab = (searchParams.get('tab') as TabKey) || (isCmsMode ? 'gallery' : 'basic');
@@ -826,7 +827,7 @@ export const SettingsPage: React.FC = () => {
                                                     </p>
                                                 </div>
                                                 <a
-                                                    href="/admin/login"
+                                                    href={adminUrl('/login')}
                                                     target="_blank"
                                                     rel="noreferrer"
                                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition"

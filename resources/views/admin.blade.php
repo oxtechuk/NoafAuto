@@ -27,6 +27,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
     <title>{{ $siteName }} | {{ __('لوحة التحكم') }}</title>
     <link rel="icon" type="{{ $faviconMime }}" href="{{ $faviconUrl }}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -58,6 +59,7 @@
         ];
     @endphp
     <script>window.__ADMIN_SETTINGS__ = @json($adminSettings);</script>
+    <script>window.__ADMIN_PATH__ = @json('/'.trim((string) config('sitekit.admin_path', 'nawaf-cp-8492'), '/'));</script>
     @viteReactRefresh
     @vite(['resources/react/admin/main.tsx'])
 </head>

@@ -110,4 +110,16 @@ return [
 
     'deploy_secret' => env('SITEKIT_DEPLOY_SECRET'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Panel Base Path
+    |--------------------------------------------------------------------------
+    |
+    | Obscured URL prefix for the employee admin panel and login route
+    | (replaces predictable /admin and /login paths).
+    |
+    */
+
+    'admin_path' => trim((string) env('SITEKIT_ADMIN_PATH', 'nawaf-cp-8492'), '/') ?: 'nawaf-cp-8492',
+
 ];

@@ -35,9 +35,11 @@ class SettingsCacheTest extends TestCase
         $this->withoutVite();
         Setting::create(['key' => 'site_name', 'value' => ['ar' => 'اسم الموقع', 'en' => 'Test Site']]);
 
-        // The legacy CRM login now forwards to the React admin login, which renders the cached site name.
-        $this->get(route('crm.login'))->assertRedirect('/admin/login');
+        $loginUrl = '/'.trim((string) config('sitekit.admin_path', 'nawaf-cp-8492'), '/').'/login';
 
-        $this->get('/admin/login')->assertOk()->assertSee('اسم الموقع');
+        // The legacy CRM login now forwards to the React admin login, which renders the cached site name.
+        $this->get(route('crm.login'))->assertRedirect($loginUrl);
+
+        $this->get($loginUrl)->assertOk()->assertSee('اسم الموقع');
     }
 }

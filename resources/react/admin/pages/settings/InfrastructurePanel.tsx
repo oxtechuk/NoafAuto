@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { adminUrl } from '../../lib/adminPath';
 import {
     AlertCircle,
     AlertTriangle,
@@ -245,7 +246,7 @@ export const InfrastructurePanel: React.FC = () => {
             return; // onError already shows the message
         }
         if (sessionWillChange) {
-            window.location.href = '/admin/login';
+            window.location.href = adminUrl('/login');
         }
     };
 

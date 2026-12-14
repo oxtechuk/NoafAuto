@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { ShieldAlert, RotateCcw, Home, Terminal, CheckCircle2 } from 'lucide-react';
+import { adminUrl } from '../../lib/adminPath';
 
 interface Props {
     children: ReactNode;
@@ -109,7 +110,7 @@ export class ErrorBoundary extends Component<Props, State> {
                             </button>
 
                             <a
-                                href="/admin"
+                                href={adminUrl()}
                                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-all cursor-pointer"
                             >
                                 <Home className="w-3.5 h-3.5" />

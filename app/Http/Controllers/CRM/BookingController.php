@@ -614,7 +614,9 @@ class BookingController extends Controller
     {
         Gate::authorize('view', $booking);
 
-        return redirect("/admin/bookings?booking_id={$booking->id}");
+        $adminPath = trim((string) config('sitekit.admin_path', 'nawaf-cp-8492'), '/') ?: 'nawaf-cp-8492';
+
+        return redirect("/{$adminPath}/bookings?booking_id={$booking->id}");
     }
 
     public function updateOffer(Request $request, Booking $booking)

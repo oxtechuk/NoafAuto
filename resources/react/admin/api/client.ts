@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getAdminLanguage } from '../../i18n';
+import { adminUrl } from '../lib/adminPath';
 
 export const apiClient = axios.create({
     headers: {
@@ -34,7 +35,7 @@ apiClient.interceptors.response.use(
     (response) => response,
     (error) => {
         if (error.response?.status === 401 && !window.location.pathname.includes('/login')) {
-            window.location.href = '/admin/login';
+            window.location.href = adminUrl('/login');
         }
         return Promise.reject(error);
     }

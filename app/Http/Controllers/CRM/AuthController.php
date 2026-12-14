@@ -18,7 +18,7 @@ class AuthController extends Controller
             return redirect()->route('crm.dashboard');
         }
 
-        return redirect('/admin/login');
+        return redirect()->route('admin.spa', ['any' => 'login']);
     }
 
     /**

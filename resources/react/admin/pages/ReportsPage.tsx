@@ -74,7 +74,7 @@ export const ReportsPage: React.FC = () => {
     });
 
     if (rawSection && LEGACY_SECTIONS[rawSection]) {
-        return <Navigate to={`/admin/reports/${LEGACY_SECTIONS[rawSection]}?${params.toString()}`} replace />;
+        return <Navigate to={`/reports/${LEGACY_SECTIONS[rawSection]}?${params.toString()}`} replace />;
     }
 
     const update = (changes: Record<string, string | null>) => {
@@ -144,7 +144,7 @@ export const ReportsPage: React.FC = () => {
         return <div className="flex justify-center py-20"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[var(--tenant-primary)]" /></div>;
     }
     if (!meta.sections.some((s) => s.key === section)) {
-        return <Navigate to="/admin/reports" replace />;
+        return <Navigate to="/reports" replace />;
     }
 
     const compare = params.get('compare') !== '0';
@@ -247,7 +247,7 @@ export const ReportsPage: React.FC = () => {
                 {meta.sections.map((s) => {
                     const Icon = ICONS[s.icon] ?? BarChart3;
                     return (
-                        <button key={s.key} onClick={() => navigate(`/admin/reports/${s.key}?${params.toString()}`)}
+                        <button key={s.key} onClick={() => navigate(`/reports/${s.key}?${params.toString()}`)}
                             className={`flex items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] px-3 py-2 text-xs font-semibold ${section === s.key ? 'bg-[var(--tenant-primary)] text-white' : 'bg-[var(--surface-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}>
                             <Icon className="h-4 w-4" /> {String(t(`reports.sections.${s.key}`, { defaultValue: s.label }))}
                         </button>

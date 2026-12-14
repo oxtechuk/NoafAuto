@@ -697,7 +697,7 @@ const CustomerPanel: React.FC<{
                             <dt className="text-[#667781]">المصدر</dt><dd className="text-[#111b21]">{customer.source ?? '—'}</dd>
                             <dt className="text-[#667781]">منذ</dt><dd className="text-[#111b21]">{customer.created_at ? new Date(customer.created_at).toLocaleDateString('ar-EG') : '—'}</dd>
                         </dl>
-                        <Link to={`/admin/leads?search=${encodeURIComponent(customer.name ?? '')}`} className="mt-2 inline-block text-xs font-semibold text-[#008069] hover:underline">فتح في العملاء ←</Link>
+                        <Link to={`/leads?search=${encodeURIComponent(customer.name ?? '')}`} className="mt-2 inline-block text-xs font-semibold text-[#008069] hover:underline">فتح في العملاء ←</Link>
                     </>
                 )}
             </section>

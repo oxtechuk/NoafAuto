@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { switchAdminLanguage } from '../../i18n';
 import { Button } from '../../shared/components/ui/Button';
 import { Input } from '../../shared/components/ui/Input';
-import { LogIn } from 'lucide-react';
+import { LogIn, ShieldAlert } from 'lucide-react';
 
 export const LoginPage: React.FC = () => {
     const { t, i18n } = useTranslation('admin');
@@ -17,17 +17,40 @@ export const LoginPage: React.FC = () => {
     const [password, setPassword] = useState('');
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
+    const [lockoutSeconds, setLockoutSeconds] = useState(0);
+
+    useEffect(() => {
+        if (lockoutSeconds <= 0) return;
+        const timer = window.setInterval(() => {
+            setLockoutSeconds((s) => (s > 1 ? s - 1 : 0));
+        }, 1000);
+        return () => window.clearInterval(timer);
+    }, [lockoutSeconds]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (lockoutSeconds > 0) return;
         setError(null);
         setLoading(true);
 
         try {
             await login({ username, password });
-            navigate('/admin');
+            navigate('/');
         } catch (err: any) {
-            setError(err.response?.data?.message || t('login.error_invalid'));
+            if (err.response?.status === 429) {
+                const retryHeader = Number(err.response?.headers?.['retry-after'] ?? 0);
+                const retryBody = Number(err.response?.data?.retry_after ?? 0);
+                const waitSec = Math.max(1, retryBody || retryHeader || 900);
+                setLockoutSeconds(waitSec);
+                setError(
+                    err.response?.data?.message ||
+                        (isEn
+                            ? 'Too many failed login attempts. Please wait before trying again.'
+                            : 'تم تجاوز الحد المسموح لمحاولات كلمة المرور. يرجى الانتظار قبل المحاولة مجدداً.')
+                );
+            } else {
+                setError(err.response?.data?.message || t('login.error_invalid'));
+            }
         } finally {
             setLoading(false);
         }
@@ -102,8 +125,18 @@ export const LoginPage: React.FC = () => {
 
                 <form onSubmit={handleSubmit} className="p-8 space-y-5 bg-white">
                     {error && (
-                        <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--status-danger-bg)] border border-[var(--status-danger)]/20 text-xs text-[var(--status-danger)] font-medium">
-                            {error}
+                        <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--status-danger-bg)] border border-[var(--status-danger)]/20 text-xs text-[var(--status-danger)] font-medium space-y-1">
+                            <div className="flex items-start gap-2">
+                                {lockoutSeconds > 0 && <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />}
+                                <span>{error}</span>
+                            </div>
+                            {lockoutSeconds > 0 && (
+                                <p className="text-[11px] font-bold opacity-90">
+                                    {isEn
+                                        ? `Try again in ${Math.floor(lockoutSeconds / 60)}:${String(lockoutSeconds % 60).padStart(2, '0')}`
+                                        : `يمكنك المحاولة مرة أخرى بعد ${Math.floor(lockoutSeconds / 60)}:${String(lockoutSeconds % 60).padStart(2, '0')}`}
+                                </p>
+                            )}
                         </div>
                     )}
 
@@ -125,9 +158,11 @@ export const LoginPage: React.FC = () => {
                         required
                     />
 
-                    <Button type="submit" variant="primary" loading={loading} className="w-full mt-2">
+                    <Button type="submit" variant="primary" loading={loading} disabled={lockoutSeconds > 0} className="w-full mt-2">
                         <LogIn className="h-4 w-4 me-2" />
-                        {t('login.submit')}
+                        {lockoutSeconds > 0
+                            ? (isEn ? 'Temporarily Locked' : 'مقفل مؤقتاً')
+                            : t('login.submit')}
                     </Button>
                 </form>
             </div>

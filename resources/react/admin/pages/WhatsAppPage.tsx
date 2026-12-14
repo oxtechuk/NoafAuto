@@ -133,7 +133,7 @@ export const WhatsAppPage: React.FC = () => {
 
     // Settings, log and stats stay with the admin; sales only get their inbox.
     if (!isAdmin) {
-        return <Navigate to="/admin/whatsapp/conversations" replace />;
+        return <Navigate to="/`whatsapp/conversations" replace />;
     }
 
     return <AdminWhatsApp />;
@@ -218,7 +218,7 @@ const AdminWhatsApp: React.FC = () => {
                         <MessageCircle className="h-6 w-6 text-emerald-600" /> {t('whatsapp.title')}
                     </h1>
                     <p className="text-xs text-[var(--text-secondary)] mt-1">{t('whatsapp.subtitle')}</p>
-                    <Link to="/admin/whatsapp/conversations" className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-[var(--tenant-primary)] hover:underline">
+                    <Link to="/`whatsapp/conversations" className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-[var(--tenant-primary)] hover:underline">
                         <ExternalLink className="h-3.5 w-3.5" /> {t('whatsapp.inbox_title')}
                     </Link>
                 </div>

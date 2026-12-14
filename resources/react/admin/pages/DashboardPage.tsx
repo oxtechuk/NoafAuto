@@ -106,7 +106,7 @@ export const DashboardPage: React.FC = () => {
                 <Card
                     title={t('dashboard.overdue_tasks')}
                     action={
-                        <Link to="/admin/tasks" className="text-xs text-[var(--tenant-primary)] hover:opacity-80 font-medium inline-flex items-center gap-1">
+                        <Link to="/`tasks" className="text-xs text-[var(--tenant-primary)] hover:opacity-80 font-medium inline-flex items-center gap-1">
                             {t('dashboard.view_all_tasks')} <ArrowUpRight className="h-3.5 w-3.5" />
                         </Link>
                     }
@@ -137,7 +137,7 @@ export const DashboardPage: React.FC = () => {
                 <Card
                     title={t('dashboard.follow_ups_needed')}
                     action={
-                        <Link to="/admin/bookings" className="text-xs text-[var(--tenant-primary)] hover:opacity-80 font-medium inline-flex items-center gap-1">
+                        <Link to="/`bookings" className="text-xs text-[var(--tenant-primary)] hover:opacity-80 font-medium inline-flex items-center gap-1">
                             {t('dashboard.view_all_bookings')} <ArrowUpRight className="h-3.5 w-3.5" />
                         </Link>
                     }

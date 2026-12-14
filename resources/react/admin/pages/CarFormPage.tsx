@@ -320,7 +320,7 @@ export const CarFormPage: React.FC = () => {
             }
 
             queryClient.invalidateQueries({ queryKey: ['admin', 'cars'] });
-            navigate('/admin/cars');
+            navigate('/cars');
         } catch (err: any) {
             console.error('Save car error', err);
             let msg = 'حدث خطأ أثناء حفظ السيارة. يرجى مراجعة البيانات المدخلة.';
@@ -373,7 +373,7 @@ export const CarFormPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <Link
-                        to="/admin/cars"
+                        to="/`cars"
                         className="p-2 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-primary)] text-[var(--text-secondary)] hover:text-[var(--tenant-primary)] hover:border-[var(--tenant-primary)]/40 transition-colors"
                         title={t('car_form.back_to_cars')}
                     >
@@ -394,7 +394,7 @@ export const CarFormPage: React.FC = () => {
                     <Button
                         type="button"
                         variant="outline"
-                        onClick={() => navigate('/admin/cars')}
+                        onClick={() => navigate('/cars')}
                     >
                         {t('common.cancel')}
                     </Button>
@@ -798,7 +798,7 @@ export const CarFormPage: React.FC = () => {
                     <Button
                         type="button"
                         variant="outline"
-                        onClick={() => navigate('/admin/cars')}
+                        onClick={() => navigate('/cars')}
                     >
                         {t('common.cancel')}
                     </Button>

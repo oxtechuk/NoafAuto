@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { stripAdminPrefix } from '../lib/adminPath';
 import {
     LayoutDashboard,
     Car,
@@ -207,13 +208,13 @@ const AdminLayoutInner: React.FC = () => {
             const icon = MODULE_ICONS[m.key] ?? Blocks;
             if (m.key === 'whatsapp') {
                 return [
-                    { path: '/admin/whatsapp/conversations', label: t('nav.items.whatsapp_conversations'), icon: MessageCircle },
+                    { path: '/whatsapp/conversations', label: t('nav.items.whatsapp_conversations'), icon: MessageCircle },
                 ];
             }
             if (m.key === 'ai-assistant') {
-                return [{ path: m.admin.path, label: t('nav.items.ai_assistant'), icon }];
+                return [{ path: stripAdminPrefix(m.admin.path), label: t('nav.items.ai_assistant'), icon }];
             }
-            return [{ path: m.admin.path, label: m.admin.label ?? m.name, icon }];
+            return [{ path: stripAdminPrefix(m.admin.path), label: m.admin.label ?? m.name, icon }];
         });
     const { branding } = useBranding();
     const { safeMode, setSafeMode } = useThemeShield();
@@ -238,16 +239,16 @@ const AdminLayoutInner: React.FC = () => {
                 icon: Car,
                 perm: 'manage-cars',
                 items: [
-                    { label: t('nav.items.cars'), path: '/admin/cars', icon: Car, perm: 'manage-cars' },
-                    { label: t('nav.items.brands'), path: '/admin/catalog/brands', icon: Bookmark, perm: 'manage-brands' },
-                    { label: t('nav.items.models'), path: '/admin/catalog/models', icon: ListFilter, perm: 'manage-cars' },
-                    { label: t('nav.items.brand_types'), path: '/admin/catalog/brand-types', icon: Layers, perm: 'manage-brands' },
-                    { label: t('nav.items.categories'), path: '/admin/catalog/categories', icon: FolderOpen, perm: 'manage-cars' },
-                    { label: t('nav.items.types'), path: '/admin/catalog/types', icon: Tag, perm: 'manage-cars' },
-                    { label: t('nav.items.specs'), path: '/admin/catalog/specs', icon: Cpu, perm: 'manage-specifications' },
-                    { label: t('nav.items.features'), path: '/admin/catalog/features', icon: Sparkles, perm: 'manage-features' },
-                    { label: t('nav.items.safety'), path: '/admin/catalog/safety', icon: ShieldCheck, perm: 'manage-safety-features' },
-                    { label: t('nav.items.offers'), path: '/admin/catalog/offers', icon: BadgePercent, perm: 'manage-offers' },
+                    { label: t('nav.items.cars'), path: '/cars', icon: Car, perm: 'manage-cars' },
+                    { label: t('nav.items.brands'), path: '/catalog/brands', icon: Bookmark, perm: 'manage-brands' },
+                    { label: t('nav.items.models'), path: '/catalog/models', icon: ListFilter, perm: 'manage-cars' },
+                    { label: t('nav.items.brand_types'), path: '/catalog/brand-types', icon: Layers, perm: 'manage-brands' },
+                    { label: t('nav.items.categories'), path: '/catalog/categories', icon: FolderOpen, perm: 'manage-cars' },
+                    { label: t('nav.items.types'), path: '/catalog/types', icon: Tag, perm: 'manage-cars' },
+                    { label: t('nav.items.specs'), path: '/catalog/specs', icon: Cpu, perm: 'manage-specifications' },
+                    { label: t('nav.items.features'), path: '/catalog/features', icon: Sparkles, perm: 'manage-features' },
+                    { label: t('nav.items.safety'), path: '/catalog/safety', icon: ShieldCheck, perm: 'manage-safety-features' },
+                    { label: t('nav.items.offers'), path: '/catalog/offers', icon: BadgePercent, perm: 'manage-offers' },
                 ],
             },
             {
@@ -256,10 +257,10 @@ const AdminLayoutInner: React.FC = () => {
                 icon: Users,
                 perm: 'manage-leads',
                 items: [
-                    { label: t('nav.items.leads'), path: '/admin/leads', icon: Users, perm: 'manage-leads' },
-                    { label: t('nav.items.calculator_leads'), path: '/admin/leads/calculator', icon: Calculator, perm: 'manage-leads' },
-                    { label: t('nav.items.contact_sources'), path: '/admin/leads/sources', icon: Share2, perm: 'manage-leads' },
-                    { label: t('nav.items.newsletter'), path: '/admin/leads/newsletter', icon: Mail, perm: 'manage-leads' },
+                    { label: t('nav.items.leads'), path: '/leads', icon: Users, perm: 'manage-leads' },
+                    { label: t('nav.items.calculator_leads'), path: '/leads/calculator', icon: Calculator, perm: 'manage-leads' },
+                    { label: t('nav.items.contact_sources'), path: '/leads/sources', icon: Share2, perm: 'manage-leads' },
+                    { label: t('nav.items.newsletter'), path: '/leads/newsletter', icon: Mail, perm: 'manage-leads' },
                 ],
             },
             {
@@ -268,12 +269,12 @@ const AdminLayoutInner: React.FC = () => {
                 icon: ShoppingBag,
                 perm: 'manage-bookings',
                 items: [
-                    { label: t('nav.items.bookings_active'), path: '/admin/bookings', icon: Zap, perm: 'manage-bookings' },
-                    { label: t('nav.items.bookings_pending'), path: '/admin/sales/bookings/pending', icon: Hourglass, perm: 'manage-bookings' },
-                    { label: t('nav.items.bookings_delivered'), path: '/admin/sales/bookings/delivered', icon: CheckCircle2, perm: 'manage-bookings' },
-                    { label: t('nav.items.bookings_closed'), path: '/admin/sales/bookings/closed', icon: FolderX, perm: 'manage-bookings' },
-                    { label: t('nav.items.tracking'), path: '/admin/sales/tracking', icon: Layers, perm: 'manage-tracking' },
-                    { label: t('nav.items.calculator_settings'), path: '/admin/sales/calculator', icon: Calculator, perm: 'manage-calculator' },
+                    { label: t('nav.items.bookings_active'), path: '/bookings', icon: Zap, perm: 'manage-bookings' },
+                    { label: t('nav.items.bookings_pending'), path: '/sales/bookings/pending', icon: Hourglass, perm: 'manage-bookings' },
+                    { label: t('nav.items.bookings_delivered'), path: '/sales/bookings/delivered', icon: CheckCircle2, perm: 'manage-bookings' },
+                    { label: t('nav.items.bookings_closed'), path: '/sales/bookings/closed', icon: FolderX, perm: 'manage-bookings' },
+                    { label: t('nav.items.tracking'), path: '/sales/tracking', icon: Layers, perm: 'manage-tracking' },
+                    { label: t('nav.items.calculator_settings'), path: '/sales/calculator', icon: Calculator, perm: 'manage-calculator' },
                 ],
             },
             {
@@ -282,9 +283,9 @@ const AdminLayoutInner: React.FC = () => {
                 icon: UserCheck,
                 perm: 'manage-employees',
                 items: [
-                    { label: t('nav.items.tasks'), path: '/admin/tasks', icon: CheckSquare, perm: 'manage-tasks' },
-                    { label: t('nav.items.employees'), path: '/admin/employees', icon: UserCheck, perm: 'manage-employees' },
-                    { label: t('nav.items.roles'), path: '/admin/roles', icon: Shield, perm: 'manage-roles' },
+                    { label: t('nav.items.tasks'), path: '/tasks', icon: CheckSquare, perm: 'manage-tasks' },
+                    { label: t('nav.items.employees'), path: '/employees', icon: UserCheck, perm: 'manage-employees' },
+                    { label: t('nav.items.roles'), path: '/roles', icon: Shield, perm: 'manage-roles' },
                 ],
             },
             {
@@ -292,11 +293,11 @@ const AdminLayoutInner: React.FC = () => {
                 label: t('nav.groups.reports'),
                 icon: BarChart3,
                 items: [
-                    { label: t('nav.items.reports_overview'), path: '/admin/reports/overview', icon: BarChart3 },
-                    { label: t('nav.items.reports_team'), path: '/admin/reports/team', icon: BarChart3 },
-                    { label: t('nav.items.reports_cars'), path: '/admin/reports/cars', icon: BarChart3 },
-                    { label: t('nav.items.reports_channels'), path: '/admin/reports/channels', icon: BarChart3 },
-                    { label: t('nav.items.reports_trend'), path: '/admin/reports/trend', icon: BarChart3 },
+                    { label: t('nav.items.reports_overview'), path: '/reports/overview', icon: BarChart3 },
+                    { label: t('nav.items.reports_team'), path: '/reports/team', icon: BarChart3 },
+                    { label: t('nav.items.reports_cars'), path: '/reports/cars', icon: BarChart3 },
+                    { label: t('nav.items.reports_channels'), path: '/reports/channels', icon: BarChart3 },
+                    { label: t('nav.items.reports_trend'), path: '/reports/trend', icon: BarChart3 },
                 ],
             },
             {
@@ -305,21 +306,21 @@ const AdminLayoutInner: React.FC = () => {
                 icon: FileText,
                 perm: 'manage-content',
                 items: [
-                    { label: t('nav.items.privacy_policy', { defaultValue: 'سياسة الخصوصية' }), path: '/admin/content/privacy-policy', icon: ShieldCheck, perm: 'manage-content' },
-                    { label: t('nav.items.terms_conditions', { defaultValue: 'الشروط والأحكام' }), path: '/admin/content/terms-conditions', icon: FileText, perm: 'manage-content' },
-                    { label: t('nav.items.blog'), path: '/admin/content/blog', icon: FileText, perm: 'manage-blogs' },
-                    { label: t('nav.items.blog_categories'), path: '/admin/content/blog-categories', icon: Tag, perm: 'manage-blogs' },
-                    { label: t('nav.items.designs'), path: '/admin/content/designs', icon: Palette, perm: 'manage-content' },
-                    { label: t('nav.items.partners'), path: '/admin/content/partners', icon: Handshake, perm: 'manage-content' },
-                    { label: t('nav.items.testimonials'), path: '/admin/content/testimonials', icon: MessageSquare, perm: 'manage-testimonials' },
-                    { label: t('nav.items.faqs'), path: '/admin/content/faqs', icon: HelpCircle, perm: 'manage-faqs' },
-                    { label: t('nav.items.home_sections'), path: '/admin/content/home-sections', icon: PanelTop, perm: 'manage-content' },
-                    { label: t('nav.items.hero_slides'), path: '/admin/content/hero-slides', icon: Image, perm: 'manage-content' },
-                    { label: t('nav.items.promo_cards'), path: '/admin/content/promo-cards', icon: Grid3X3, perm: 'manage-content' },
-                    { label: t('nav.items.promo_banners'), path: '/admin/content/promo-banners', icon: Image, perm: 'manage-content' },
-                    { label: t('nav.items.finance_steps'), path: '/admin/content/finance-steps', icon: ListOrdered, perm: 'manage-content' },
-                    { label: t('nav.items.budget_ranges'), path: '/admin/content/budget-ranges', icon: DollarSign, perm: 'manage-content' },
-                    { label: t('nav.items.translations'), path: '/admin/content/translations', icon: Languages, perm: 'manage-translations' },
+                    { label: t('nav.items.privacy_policy', { defaultValue: 'سياسة الخصوصية' }), path: '/content/privacy-policy', icon: ShieldCheck, perm: 'manage-content' },
+                    { label: t('nav.items.terms_conditions', { defaultValue: 'الشروط والأحكام' }), path: '/content/terms-conditions', icon: FileText, perm: 'manage-content' },
+                    { label: t('nav.items.blog'), path: '/content/blog', icon: FileText, perm: 'manage-blogs' },
+                    { label: t('nav.items.blog_categories'), path: '/content/blog-categories', icon: Tag, perm: 'manage-blogs' },
+                    { label: t('nav.items.designs'), path: '/content/designs', icon: Palette, perm: 'manage-content' },
+                    { label: t('nav.items.partners'), path: '/content/partners', icon: Handshake, perm: 'manage-content' },
+                    { label: t('nav.items.testimonials'), path: '/content/testimonials', icon: MessageSquare, perm: 'manage-testimonials' },
+                    { label: t('nav.items.faqs'), path: '/content/faqs', icon: HelpCircle, perm: 'manage-faqs' },
+                    { label: t('nav.items.home_sections'), path: '/content/home-sections', icon: PanelTop, perm: 'manage-content' },
+                    { label: t('nav.items.hero_slides'), path: '/content/hero-slides', icon: Image, perm: 'manage-content' },
+                    { label: t('nav.items.promo_cards'), path: '/content/promo-cards', icon: Grid3X3, perm: 'manage-content' },
+                    { label: t('nav.items.promo_banners'), path: '/content/promo-banners', icon: Image, perm: 'manage-content' },
+                    { label: t('nav.items.finance_steps'), path: '/content/finance-steps', icon: ListOrdered, perm: 'manage-content' },
+                    { label: t('nav.items.budget_ranges'), path: '/content/budget-ranges', icon: DollarSign, perm: 'manage-content' },
+                    { label: t('nav.items.translations'), path: '/content/translations', icon: Languages, perm: 'manage-translations' },
                 ],
             },
         ],
@@ -398,7 +399,7 @@ const AdminLayoutInner: React.FC = () => {
                 <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-1 scrollbar-thin">
                     {/* Standalone Dashboard Link */}
                     <NavLink
-                        to="/admin"
+                        to="/"
                         end
                         onClick={() => setSidebarOpen(false)}
                         className={({ isActive }) =>
@@ -484,7 +485,7 @@ const AdminLayoutInner: React.FC = () => {
                     <div className="pt-2 border-t border-white/10 mt-2">
                         {isAdmin && (
                         <NavLink
-                            to="/admin/modules"
+                            to="/`modules"
                             onClick={() => setSidebarOpen(false)}
                             className={({ isActive }) =>
                                 `flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${isActive
@@ -523,7 +524,7 @@ const AdminLayoutInner: React.FC = () => {
                 <div className="p-3 border-t border-white/10 shrink-0 space-y-1">
                     {isAdmin && (
                     <NavLink
-                        to="/admin/settings"
+                        to="/`settings"
                         onClick={() => setSidebarOpen(false)}
                         className={({ isActive }) =>
                             `flex items-center gap-2.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${isActive
@@ -634,7 +635,7 @@ const AdminLayoutInner: React.FC = () => {
                                                             </span>
                                                             <button
                                                                 type="button"
-                                                                onClick={() => { setNotificationsOpen(false); navigate('/admin/tasks?view=today'); }}
+                                                                onClick={() => { setNotificationsOpen(false); navigate('/tasks?view=today'); }}
                                                                 className="text-[11px] font-semibold text-[var(--tenant-primary)] hover:underline cursor-pointer"
                                                             >
                                                                 {t('header.notif_view_tasks')}
@@ -645,7 +646,7 @@ const AdminLayoutInner: React.FC = () => {
                                                                 <button
                                                                     key={task.id}
                                                                     type="button"
-                                                                    onClick={() => { setNotificationsOpen(false); navigate('/admin/tasks?view=today'); }}
+                                                                    onClick={() => { setNotificationsOpen(false); navigate('/tasks?view=today'); }}
                                                                     className="w-full text-start p-2 rounded-lg bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200/70 transition-colors cursor-pointer"
                                                                 >
                                                                     <div className="text-xs font-semibold text-slate-800 truncate">{task.title}</div>
@@ -667,7 +668,7 @@ const AdminLayoutInner: React.FC = () => {
                                                             </span>
                                                             <button
                                                                 type="button"
-                                                                onClick={() => { setNotificationsOpen(false); navigate('/admin/bookings'); }}
+                                                                onClick={() => { setNotificationsOpen(false); navigate('/bookings'); }}
                                                                 className="text-[11px] font-semibold text-[var(--tenant-primary)] hover:underline cursor-pointer"
                                                             >
                                                                 {t('header.notif_view_bookings')}
@@ -678,7 +679,7 @@ const AdminLayoutInner: React.FC = () => {
                                                                 <button
                                                                     key={bk.id}
                                                                     type="button"
-                                                                    onClick={() => { setNotificationsOpen(false); navigate('/admin/bookings'); }}
+                                                                    onClick={() => { setNotificationsOpen(false); navigate('/bookings'); }}
                                                                     className="w-full text-start p-2 rounded-lg bg-slate-50 hover:bg-blue-50/60 border border-slate-200/80 transition-colors cursor-pointer"
                                                                 >
                                                                     <div className="flex items-center justify-between gap-2">

@@ -8,7 +8,7 @@ import { Skeleton, TableSkeleton } from '../../shared/components/ui/Skeleton';
 const RequireAdmin: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const { user, hasRole } = useAuth();
     const isAdmin = user?.role === 'admin' || hasRole('admin');
-    return isAdmin ? <>{children}</> : <Navigate to="/admin" replace />;
+    return isAdmin ? <>{children}</> : <Navigate to="/" replace />;
 };
 
 // Generic page skeleton (title, stat cards, table) for lazy loaded routes
@@ -78,10 +78,10 @@ const LegalPagesManager = React.lazy(() => import('../pages/content/ContentSubPa
 export const AppRoutes: React.FC = () => {
     return (
         <Routes>
-            <Route path="/admin/login" element={<LoginPage />} />
+            <Route path="/login" element={<LoginPage />} />
 
             <Route
-                path="/admin"
+                path="/"
                 element={
                     <RequireAuth>
                         <AdminLayout />
@@ -502,7 +502,7 @@ export const AppRoutes: React.FC = () => {
                 />
                 <Route
                     path="updates"
-                    element={<Navigate to="/admin/settings?tab=updates" replace />}
+                    element={<Navigate to="/settings?tab=updates" replace />}
                 />
                 <Route
                     path="ai-assistant"
@@ -531,7 +531,7 @@ export const AppRoutes: React.FC = () => {
                     }
                 />
 
-                <Route path="*" element={<Navigate to="/admin" replace />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
             </Route>
         </Routes>
     );

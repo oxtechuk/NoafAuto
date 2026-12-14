@@ -79,7 +79,19 @@ class AuthTest extends TestCase
         }
 
         $this->postJson(route('api.v1.auth.login'), ['username' => 'sara', 'password' => 'wrong'])
-            ->assertTooManyRequests();
+            ->assertTooManyRequests()
+            ->assertJsonStructure(['success', 'message', 'retry_after']);
+    }
+
+    public function test_login_is_rate_limited_across_usernames_from_same_ip(): void
+    {
+        foreach (range(1, 10) as $attempt) {
+            $this->postJson(route('api.v1.auth.login'), ['username' => "user_{$attempt}", 'password' => 'wrong']);
+        }
+
+        $this->postJson(route('api.v1.auth.login'), ['username' => 'user_11', 'password' => 'wrong'])
+            ->assertTooManyRequests()
+            ->assertJsonStructure(['success', 'message', 'retry_after']);
     }
 
     public function test_me_returns_employee_with_roles_and_permissions(): void

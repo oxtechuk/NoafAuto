@@ -226,7 +226,7 @@ export const CarsPage: React.FC = () => {
                 {canManage && (
                     <Button
                         variant="primary"
-                        onClick={() => navigate('/admin/cars/create')}
+                        onClick={() => navigate('/cars/create')}
                         className="flex items-center gap-2"
                     >
                         <Plus className="h-4 w-4" />
@@ -490,7 +490,7 @@ export const CarsPage: React.FC = () => {
                                             </a>
                                         )}
                                         <Link
-                                            to={`/admin/cars/${car.id}/edit`}
+                                            to={`/cars/${car.id}/edit`}
                                             className="p-1.5 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--tenant-primary)] hover:bg-[var(--surface-secondary)]"
                                             title={t('cars.edit_car')}
                                         >
@@ -567,7 +567,7 @@ export const CarsPage: React.FC = () => {
                                         <td className="py-3 px-4 text-center">
                                             <div className="flex items-center justify-center gap-1">
                                                 <Link
-                                                    to={`/admin/cars/${car.id}/edit`}
+                                                    to={`/cars/${car.id}/edit`}
                                                     className="p-1.5 rounded-[var(--radius-sm)] text-[var(--text-muted)] hover:text-[var(--tenant-primary)] hover:bg-[var(--surface-secondary)]"
                                                     title={t('common.edit')}
                                                 >

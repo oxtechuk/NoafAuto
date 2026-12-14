@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { apiClient, getCsrfCookie } from '../api/client';
+import { adminUrl } from '../lib/adminPath';
 import type { User, ApiResponse } from '../types/auth';
 
 interface AuthContextType {
@@ -58,7 +59,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             await apiClient.post('/auth/logout');
         } finally {
             setUser(null);
-            window.location.href = '/admin/login';
+            window.location.href = adminUrl('/login');
         }
     };
 
@@ -101,7 +102,7 @@ export const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children 
     }
 
     if (!user) {
-        window.location.href = '/admin/login';
+        window.location.href = adminUrl('/login');
         return null;
     }
 

@@ -137,8 +137,34 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(120)->by($request->user()?->id ?: $request->ip());
         });
 
-        RateLimiter::for('login', function (Request $request): Limit {
-            return Limit::perMinute(5)->by(Str::lower((string) $request->input('username')).'|'.$request->ip());
+        RateLimiter::for('login', function (Request $request): array {
+            $throttleResponse = function (Request $request, array $headers) {
+                $retryAfter = max(1, (int) ($headers['Retry-After'] ?? 900));
+                $minutes = max(1, (int) ceil($retryAfter / 60));
+                $isEn = app()->getLocale() === 'en';
+                $message = $isEn
+                    ? "Too many failed login attempts. Please try again in {$minutes} minute(s)."
+                    : "تم تجاوز الحد المسموح لمحاولات تسجيل الدخول. يرجى المحاولة مرة أخرى بعد {$minutes} دقيقة.";
+
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $message,
+                        'retry_after' => $retryAfter,
+                    ], 429, $headers);
+                }
+
+                return response($message, 429, $headers);
+            };
+
+            return [
+                Limit::perMinutes(15, 5)
+                    ->by('login-user:'.Str::lower((string) $request->input('username')).'|'.$request->ip())
+                    ->response($throttleResponse),
+                Limit::perMinutes(15, 10)
+                    ->by('login-ip:'.$request->ip())
+                    ->response($throttleResponse),
+            ];
         });
 
         RateLimiter::for('otp', function (Request $request): array {

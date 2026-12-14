@@ -7,6 +7,7 @@ import '../../css/app.css';
 import i18n, { getAdminLanguage, switchAdminLanguage } from '../i18n';
 import { AuthProvider } from './context/AuthContext';
 import { AppRoutes } from './routes/AppRoutes';
+import { ADMIN_BASE } from './lib/adminPath';
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -30,7 +31,7 @@ if (rootElement) {
                 <I18nextProvider i18n={i18n}>
                     <QueryClientProvider client={queryClient}>
                         <AuthProvider>
-                            <BrowserRouter>
+                            <BrowserRouter basename={ADMIN_BASE}>
                                 <AppRoutes />
                             </BrowserRouter>
                         </AuthProvider>
