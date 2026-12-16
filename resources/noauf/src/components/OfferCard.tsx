@@ -87,11 +87,11 @@ export default function OfferCard({ offer }: { offer: Offer }) {
             </div>
           ))}
         </div>
-        <Button to={ctaTo} className="mt-auto pt-4">
-          <span className="flex h-12 w-full items-center justify-center rounded-[19px] text-[16.5px]">
+        <div className="mt-auto pt-4">
+          <Button to={ctaTo} className="h-12 w-full rounded-[19px] text-[16.5px]">
             {ctaLabel}
-          </span>
-        </Button>
+          </Button>
+        </div>
       </div>
     </article>
   )
