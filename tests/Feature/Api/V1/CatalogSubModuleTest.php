@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Api\V1;
 
 use App\Models\Brand;
+use App\Models\Car;
 use App\Models\Employee;
 use App\Models\HeroSlide;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -139,5 +140,95 @@ final class CatalogSubModuleTest extends TestCase
         ]);
         $this->assertStringContainsString('/storefront/images/cars/cayenne-gts.png', (string) $staticSlide->image_desktop);
         $this->assertStringNotContainsString('/storage/storefront/', (string) $staticSlide->image_desktop);
+    }
+
+    public function test_can_upload_hero_slide_with_optional_fields_blank_and_update_with_existing_image_url(): void
+    {
+        Storage::fake('public');
+
+        $createRes = $this->actingAs($this->admin, 'employee')
+            ->post('/api/v1/content/hero-slides', [
+                'title' => ['ar' => '', 'en' => ''],
+                'badge' => ['ar' => '', 'en' => ''],
+                'description' => ['ar' => '', 'en' => ''],
+                'image_desktop' => UploadedFile::fake()->image('banner.png', 1200, 675),
+                'is_active' => '1',
+            ], ['Accept' => 'application/json']);
+
+        $createRes->assertCreated();
+        $slideId = $createRes->json('data.id');
+
+        $this->actingAs($this->admin, 'employee')
+            ->post("/api/v1/content/hero-slides/{$slideId}", [
+                '_method' => 'PUT',
+                'image' => 'https://nawafauto.sa/storage/hero-slides/old.png',
+                'title' => ['ar' => '', 'en' => ''],
+                'image_desktop' => UploadedFile::fake()->image('banner-2.png', 1200, 675),
+                'is_active' => '1',
+            ], ['Accept' => 'application/json'])
+            ->assertOk();
+
+        $this->actingAs($this->admin, 'employee')
+            ->putJson("/api/v1/content/hero-slides/{$slideId}", [
+                'image' => 'https://nawafauto.sa/storage/hero-slides/old.png',
+                'image_desktop' => 'https://nawafauto.sa/storage/hero-slides/old.png',
+                'is_active' => true,
+            ])
+            ->assertOk();
+    }
+
+    public function test_can_create_and_update_offer_with_single_or_multiple_cars_and_reflect_on_store(): void
+    {
+        Storage::fake('public');
+
+        $car1 = Car::factory()->create(['is_active' => true]);
+        $car2 = Car::factory()->create(['is_active' => true]);
+        $otherCar = Car::factory()->create(['is_active' => true]);
+
+        $createRes = $this->actingAs($this->admin, 'employee')
+            ->post('/api/v1/catalog/offers', [
+                'title' => ['ar' => 'عرض خاص', 'en' => 'Special Offer'],
+                'description' => ['ar' => 'خصم حصري', 'en' => 'Exclusive discount'],
+                'tag' => 'exclusive',
+                'car_ids' => [$car1->id],
+                'is_active' => '1',
+                'ends_at' => now()->addDays(10)->format('Y-m-d'),
+                'image' => UploadedFile::fake()->image('offer.png', 1200, 675),
+            ], ['Accept' => 'application/json']);
+
+        $createRes->assertCreated()
+            ->assertJsonPath('data.cars_count', 1)
+            ->assertJsonPath('data.car_ids.0', $car1->id);
+
+        $offerId = $createRes->json('data.id');
+
+        $this->getJson(route('v1.store.api.offers.index'))
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $offerId)
+            ->assertJsonCount(1, 'data.0.cars');
+
+        // Update via JSON while passing existing image URL string and adding a second car
+        $this->actingAs($this->admin, 'employee')
+            ->putJson("/api/v1/catalog/offers/{$offerId}", [
+                'image' => 'https://nawafauto.sa/storage/offers/offer.png',
+                'car_ids' => [$car1->id, $car2->id],
+                'is_active' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.cars_count', 2);
+
+        $this->getJson(route('v1.store.api.offers.index'))
+            ->assertOk()
+            ->assertJsonCount(2, 'data.0.cars');
+
+        $filteredIds = collect(
+            $this->getJson(route('v1.store.api.cars.index', ['offer_id' => $offerId]))
+                ->assertOk()
+                ->json('data')
+        )->pluck('id');
+
+        $this->assertContains($car1->id, $filteredIds);
+        $this->assertContains($car2->id, $filteredIds);
+        $this->assertNotContains($otherCar->id, $filteredIds);
     }
 }

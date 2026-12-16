@@ -310,6 +310,76 @@ export default function CarDetails() {
                 <span>·</span>
                 <span>{t('common.seats', { count: car.seats })}</span>
               </div>
+
+              {((car.colors && car.colors.length > 0) || (car.interiorColors && car.interiorColors.length > 0)) && (
+                <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
+                  {car.colors && car.colors.length > 0 && (
+                    <div>
+                      <p className="text-tiny font-bold text-silver">{t('car.exteriorColors')}</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {car.colors.map((c, idx) => {
+                          const label = c.name || c.hex
+                          const isSelected = selectedExterior === label
+                          return (
+                            <button
+                              key={`${label}-${idx}`}
+                              type="button"
+                              onClick={() => {
+                                setSelectedExterior(isSelected ? null : label)
+                                if (c.image) {
+                                  const imgIndex = slides.indexOf(c.image)
+                                  if (imgIndex >= 0) setActive(imgIndex)
+                                }
+                              }}
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-tiny font-medium transition ${
+                                isSelected
+                                  ? 'border-gold bg-gold/20 text-gold ring-1 ring-gold'
+                                  : 'border-white/15 bg-ink text-white/90 hover:border-gold/60'
+                              }`}
+                            >
+                              <span
+                                className="size-3 shrink-0 rounded-full border border-white/25"
+                                style={{ backgroundColor: c.hex }}
+                              />
+                              <span>{label}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {car.interiorColors && car.interiorColors.length > 0 && (
+                    <div>
+                      <p className="text-tiny font-bold text-silver">{t('car.interiorColors')}</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {car.interiorColors.map((c, idx) => {
+                          const label = c.name || c.hex
+                          const isSelected = selectedInterior === label
+                          return (
+                            <button
+                              key={`${label}-${idx}`}
+                              type="button"
+                              onClick={() => setSelectedInterior(isSelected ? null : label)}
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-tiny font-medium transition ${
+                                isSelected
+                                  ? 'border-gold bg-gold/20 text-gold ring-1 ring-gold'
+                                  : 'border-white/15 bg-ink text-white/90 hover:border-gold/60'
+                              }`}
+                            >
+                              <span
+                                className="size-3 shrink-0 rounded-full border border-white/25"
+                                style={{ backgroundColor: c.hex }}
+                              />
+                              <span>{label}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </aside>
           </div>
           <p className="mt-10 text-tiny font-medium text-silver">{t('car.disclaimer')}</p>
@@ -329,83 +399,6 @@ export default function CarDetails() {
           </div>
         </div>
       </section>
-
-      {/* Exterior & Interior Colors */}
-      {((car.colors && car.colors.length > 0) || (car.interiorColors && car.interiorColors.length > 0)) && (
-        <section className="bg-cream">
-          <div className="container-x">
-            <div className="border-b border-line py-6">
-              <div className={`grid gap-4 ${car.colors?.length && car.interiorColors?.length ? 'md:grid-cols-2' : 'grid-cols-1'}`}>
-                {car.colors && car.colors.length > 0 && (
-                  <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
-                    <p className="text-small font-bold text-ink">{t('car.exteriorColors')}</p>
-                    <div className="mt-3 flex flex-wrap gap-2.5">
-                      {car.colors.map((c, idx) => {
-                        const label = c.name || c.hex
-                        const isSelected = selectedExterior === label
-                        return (
-                          <button
-                            key={`${label}-${idx}`}
-                            type="button"
-                            onClick={() => {
-                              setSelectedExterior(isSelected ? null : label)
-                              if (c.image) {
-                                const imgIndex = slides.indexOf(c.image)
-                                if (imgIndex >= 0) setActive(imgIndex)
-                              }
-                            }}
-                            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-small font-medium transition ${
-                              isSelected
-                                ? 'border-gold bg-sand/70 text-ink ring-1 ring-gold'
-                                : 'border-line bg-cream text-ink hover:border-gold/70'
-                            }`}
-                          >
-                            <span
-                              className="size-4 shrink-0 rounded-full border border-black/15 shadow-xs"
-                              style={{ backgroundColor: c.hex }}
-                            />
-                            <span>{label}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {car.interiorColors && car.interiorColors.length > 0 && (
-                  <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
-                    <p className="text-small font-bold text-ink">{t('car.interiorColors')}</p>
-                    <div className="mt-3 flex flex-wrap gap-2.5">
-                      {car.interiorColors.map((c, idx) => {
-                        const label = c.name || c.hex
-                        const isSelected = selectedInterior === label
-                        return (
-                          <button
-                            key={`${label}-${idx}`}
-                            type="button"
-                            onClick={() => setSelectedInterior(isSelected ? null : label)}
-                            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-small font-medium transition ${
-                              isSelected
-                                ? 'border-gold bg-sand/70 text-ink ring-1 ring-gold'
-                                : 'border-line bg-cream text-ink hover:border-gold/70'
-                            }`}
-                          >
-                            <span
-                              className="size-4 shrink-0 rounded-full border border-black/15 shadow-xs"
-                              style={{ backgroundColor: c.hex }}
-                            />
-                            <span>{label}</span>
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
 
       {/* Overview */}
       <section className="bg-cream py-8 sm:py-12">

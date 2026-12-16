@@ -387,7 +387,7 @@ class CmsSubModuleController extends ApiBaseController
         $isCreate = $slide === null;
 
         $rules = [
-            'title' => 'required',
+            'title' => 'nullable',
             'subtitle' => 'nullable',
             'description' => 'nullable',
             'badge' => 'nullable',
@@ -402,12 +402,14 @@ class CmsSubModuleController extends ApiBaseController
             'card_title' => 'nullable',
             'card_monthly_price' => 'nullable|integer|min:0',
             'sort_order' => 'nullable|integer|min:0',
-            'is_active' => 'nullable|boolean',
-            'image' => ($isCreate && ! $request->hasFile('image_desktop') ? 'required|' : 'nullable|').'image|max:8192',
-            'image_desktop' => $isCreate
-                ? 'required_without:image|image|max:8192'
-                : ($request->hasFile('image_desktop') ? 'image|max:8192' : 'nullable'),
-            'image_mobile' => $request->hasFile('image_mobile') ? 'image|max:8192' : 'nullable',
+            'is_active' => 'nullable',
+            'image' => $request->hasFile('image')
+                ? 'image|max:10240'
+                : 'nullable',
+            'image_desktop' => $request->hasFile('image_desktop')
+                ? 'image|max:10240'
+                : ($isCreate && ! $request->hasFile('image') ? 'required_without:image' : 'nullable'),
+            'image_mobile' => $request->hasFile('image_mobile') ? 'image|max:10240' : 'nullable',
         ];
 
         $data = $request->validate($rules);

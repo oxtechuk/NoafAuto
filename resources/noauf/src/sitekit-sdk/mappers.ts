@@ -137,6 +137,7 @@ export function toCarQuery(filters: CarFilters, perPage: number): SkCarQuery {
     if (filters.minPrice) query.min_price = filters.minPrice
     if (filters.maxPrice) query.max_price = filters.maxPrice
   }
+  if (filters.offerId) query.offer_id = filters.offerId
   query.sort = filters.sort === 'price-asc' ? 'price_asc' : filters.sort === 'price-desc' ? 'price_desc' : 'latest'
 
   return query
@@ -158,11 +159,12 @@ const asOfferTag = (tag: string | null): OfferTag => (OFFER_TAGS.includes(tag as
 
 export function toOffer(o: SkOffer, featured = false): Offer {
   const tag = asOfferTag(o.tag)
+  const cars = Array.isArray(o.cars) ? o.cars.map(toCar) : []
   return {
     id: String(o.id),
     title: o.title,
     benefit: o.description ?? '',
-    image: o.image || OFFER_PLACEHOLDER_IMAGE,
+    image: o.image || cars[0]?.image || OFFER_PLACEHOLDER_IMAGE,
     tag,
     tagLabel: offerTagLabels[tag] ? tr(offerTagLabels[tag]) : (o.tag || 'عروض مميزة'),
     endsAt: o.ends_at ?? new Date(Date.now() + 30 * 864e5).toISOString(),
@@ -170,6 +172,7 @@ export function toOffer(o: SkOffer, featured = false): Offer {
     discountPercent: o.discount_percent,
     specialPrice: o.special_price,
     specialInstallment: o.special_installment,
+    cars,
   }
 }
 

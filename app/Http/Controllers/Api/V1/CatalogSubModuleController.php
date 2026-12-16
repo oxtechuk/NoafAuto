@@ -17,7 +17,10 @@ use App\Models\Feature;
 use App\Models\Offer;
 use App\Models\SafetyFeature;
 use App\Models\Specification;
+use App\Services\Cache\HomeCacheService;
+use App\Services\Cache\OfferCacheService;
 use App\Services\ImageOptimizerService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -439,12 +442,13 @@ class CatalogSubModuleController extends ApiBaseController
     {
         $this->authorizePermission('manage-offers');
 
-        $query = Offer::query()->with('car');
+        $query = Offer::query()->with(['car.brand', 'cars.brand']);
         if ($request->filled('search')) {
             $s = trim((string) $request->input('search'));
             $query->where('title', 'like', "%{$s}%");
         }
-        $offers = $query->latest()->paginate(20);
+        $offers = $query->latest()->paginate((int) $request->input('per_page', 20));
+        $offers->setCollection($offers->getCollection()->map(fn (Offer $offer): array => $this->formatOffer($offer)));
 
         return $this->respondPaginated($offers, 'Offers retrieved');
     }
@@ -453,19 +457,10 @@ class CatalogSubModuleController extends ApiBaseController
     {
         $this->authorizePermission('manage-offers');
 
-        $data = $request->validate([
-            'title' => 'required',
-            'description' => 'nullable',
-            'tag' => 'nullable|string|in:popular,exclusive,new,limited',
-            'discount_percent' => 'nullable|numeric|min:0|max:100',
-            'special_price' => 'nullable|numeric|min:0',
-            'special_installment' => 'nullable|numeric|min:0',
-            'starts_at' => 'nullable|date',
-            'ends_at' => 'nullable|date',
-            'is_active' => 'boolean',
-            'car_id' => 'nullable|exists:cars,id',
-            'image' => 'nullable|image|max:5120',
-        ]);
+        $data = $request->validate($this->offerValidationRules($request, isCreate: true));
+        $carIds = $this->extractOfferCarIds($request);
+
+        unset($data['car_ids'], $data['image']);
 
         if ($request->hasFile('image')) {
             $data['image'] = $this->imageOptimizer->storeAndOptimize(
@@ -475,28 +470,29 @@ class CatalogSubModuleController extends ApiBaseController
             );
         }
 
-        $offer = Offer::create($data);
+        if (! empty($data['ends_at']) && is_string($data['ends_at']) && strlen(trim($data['ends_at'])) === 10) {
+            $data['ends_at'] = Carbon::parse($data['ends_at'])->endOfDay();
+        }
 
-        return $this->respondCreated($offer, 'Offer created');
+        $data['is_active'] = $request->has('is_active') ? $request->boolean('is_active') : true;
+        $data['car_id'] = $carIds[0] ?? null;
+
+        $offer = Offer::create($data);
+        $offer->cars()->sync($carIds);
+        $this->forgetOfferCaches();
+
+        return $this->respondCreated($this->formatOffer($offer->load(['car.brand', 'cars.brand'])), 'Offer created');
     }
 
     public function offersUpdate(Request $request, Offer $offer): ApiResponse
     {
         $this->authorizePermission('manage-offers');
 
-        $data = $request->validate([
-            'title' => 'sometimes',
-            'description' => 'nullable',
-            'tag' => 'nullable|string|in:popular,exclusive,new,limited',
-            'discount_percent' => 'nullable|numeric|min:0|max:100',
-            'special_price' => 'nullable|numeric|min:0',
-            'special_installment' => 'nullable|numeric|min:0',
-            'starts_at' => 'nullable|date',
-            'ends_at' => 'nullable|date',
-            'is_active' => 'boolean',
-            'car_id' => 'nullable|exists:cars,id',
-            'image' => 'nullable|image|max:5120',
-        ]);
+        $data = $request->validate($this->offerValidationRules($request, isCreate: false));
+        $shouldSyncCars = $request->has('car_ids') || $request->boolean('sync_cars') || $request->has('car_id');
+        $carIds = $this->extractOfferCarIds($request);
+
+        unset($data['car_ids'], $data['image']);
 
         if ($request->hasFile('image')) {
             $data['image'] = $this->imageOptimizer->storeAndOptimize(
@@ -506,9 +502,29 @@ class CatalogSubModuleController extends ApiBaseController
             );
         }
 
+        if (! empty($data['ends_at']) && is_string($data['ends_at']) && strlen(trim($data['ends_at'])) === 10) {
+            $data['ends_at'] = Carbon::parse($data['ends_at'])->endOfDay();
+        }
+
+        if ($request->has('is_active')) {
+            $data['is_active'] = $request->boolean('is_active');
+        } else {
+            unset($data['is_active']);
+        }
+
+        if ($shouldSyncCars) {
+            $data['car_id'] = $carIds[0] ?? null;
+        }
+
         $offer->update($data);
 
-        return $this->respondSuccess($offer, 'Offer updated');
+        if ($shouldSyncCars) {
+            $offer->cars()->sync($carIds);
+        }
+
+        $this->forgetOfferCaches();
+
+        return $this->respondSuccess($this->formatOffer($offer->fresh(['car.brand', 'cars.brand'])), 'Offer updated');
     }
 
     public function offersDestroy(Offer $offer): ApiResponse
@@ -516,7 +532,88 @@ class CatalogSubModuleController extends ApiBaseController
         $this->authorizePermission('manage-offers');
 
         $offer->delete();
+        $this->forgetOfferCaches();
 
         return $this->respondSuccess(null, 'Offer deleted');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function offerValidationRules(Request $request, bool $isCreate): array
+    {
+        return [
+            'title' => $isCreate ? 'required' : 'sometimes',
+            'description' => 'nullable',
+            'tag' => 'nullable|string|in:popular,exclusive,new,limited',
+            'discount_percent' => 'nullable|numeric|min:0|max:100',
+            'special_price' => 'nullable|numeric|min:0',
+            'special_installment' => 'nullable|numeric|min:0',
+            'starts_at' => 'nullable|date',
+            'ends_at' => 'nullable|date',
+            'is_active' => 'nullable',
+            'car_id' => 'nullable|integer|exists:cars,id',
+            'car_ids' => 'nullable|array',
+            'car_ids.*' => 'integer|exists:cars,id',
+            'image' => $request->hasFile('image') ? 'image|max:10240' : 'nullable',
+        ];
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function extractOfferCarIds(Request $request): array
+    {
+        if ($request->has('car_ids')) {
+            return collect((array) $request->input('car_ids', []))
+                ->filter(fn ($id): bool => is_numeric($id) && (int) $id > 0)
+                ->map(fn ($id): int => (int) $id)
+                ->unique()
+                ->values()
+                ->all();
+        }
+
+        if ($request->filled('car_id')) {
+            return [(int) $request->input('car_id')];
+        }
+
+        return [];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formatOffer(Offer $offer): array
+    {
+        $linkedCars = $offer->cars->values();
+        if ($offer->car && ! $linkedCars->contains('id', $offer->car->id)) {
+            $linkedCars->prepend($offer->car);
+        }
+
+        return [
+            'id' => $offer->id,
+            'car_id' => $offer->car_id ?? $linkedCars->first()?->id,
+            'car_ids' => $linkedCars->pluck('id')->map(fn ($id): int => (int) $id)->values()->all(),
+            'cars_count' => $linkedCars->count(),
+            'cars_summary' => $linkedCars->map(fn ($car): string => trim(($car->brand?->name ? $car->brand->name.' ' : '').($car->model ?: $car->name).' ('.$car->year.')'))->values()->all(),
+            'title' => $offer->title,
+            'title_translations' => $offer->getTranslations('title'),
+            'description' => $offer->description,
+            'description_translations' => $offer->getTranslations('description'),
+            'tag' => $offer->tag,
+            'discount_percent' => $offer->discount_percent,
+            'special_price' => $offer->special_price,
+            'special_installment' => $offer->special_installment,
+            'starts_at' => $offer->starts_at?->format('Y-m-d'),
+            'ends_at' => $offer->ends_at?->format('Y-m-d'),
+            'is_active' => (bool) $offer->is_active,
+            'image' => $offer->image,
+        ];
+    }
+
+    private function forgetOfferCaches(): void
+    {
+        app(OfferCacheService::class)->forgetOffers();
+        app(HomeCacheService::class)->forgetHome();
     }
 }

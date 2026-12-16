@@ -28,6 +28,7 @@ function useFilters() {
     budgetType: (params.get('budgetType') as 'cash' | 'monthly') ?? 'cash',
     minPrice: params.get('minPrice') ? Number(params.get('minPrice')) : undefined,
     maxPrice: params.get('maxPrice') ? Number(params.get('maxPrice')) : undefined,
+    offerId: params.get('offer_id') ? Number(params.get('offer_id')) : undefined,
     sort: (params.get('sort') as CarFilters['sort']) ?? 'newest',
     page: Number(params.get('page') ?? 1),
   }
@@ -44,7 +45,7 @@ function useFilters() {
         (k === 'budgetType' && v === 'cash')
       )
         return
-      p.set(k, String(v))
+      p.set(k === 'offerId' ? 'offer_id' : k, String(v))
     })
     setParams(p)
   }

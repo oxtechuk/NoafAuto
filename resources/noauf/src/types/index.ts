@@ -53,6 +53,7 @@ export interface CarFilters {
   budgetType?: 'cash' | 'monthly'
   minPrice?: number
   maxPrice?: number
+  offerId?: number
   sort?: 'newest' | 'price-asc' | 'price-desc'
   page?: number
 }
@@ -77,6 +78,7 @@ export interface Offer {
   discountPercent?: number | null
   specialPrice?: number | null
   specialInstallment?: number | null
+  cars?: Car[]
 }
 
 export interface ArticleSummary {

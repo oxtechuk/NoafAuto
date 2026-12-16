@@ -1,16 +1,36 @@
+import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Offer } from '@/types'
 import { useCountdown } from '@/hooks/useCountdown'
 import Button from '@/components/ui/Button'
 
 export default function OfferCard({ offer }: { offer: Offer }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const isAr = i18n.language.startsWith('ar')
   const time = useCountdown(offer.endsAt)
   const units = [
     { v: time.days, l: t('offers.days') },
     { v: time.hours, l: t('offers.hours') },
     { v: time.minutes, l: t('offers.minutes') },
   ]
+  const linkedCars = offer.cars ?? []
+  const ctaTo =
+    linkedCars.length === 1
+      ? `/cars/${linkedCars[0].id}`
+      : linkedCars.length > 1
+        ? `/cars?offer_id=${offer.id}`
+        : '/contact'
+  const ctaLabel =
+    linkedCars.length === 1
+      ? isAr
+        ? 'عرض السيارة والاستفادة'
+        : 'View car & claim'
+      : linkedCars.length > 1
+        ? isAr
+          ? `تصفح سيارات العرض (${linkedCars.length})`
+          : `Browse offer cars (${linkedCars.length})`
+        : t('offers.claim')
+
   return (
     <article className="flex flex-col overflow-hidden rounded-[19px] border border-line bg-ink">
       <div className="relative h-[226px] overflow-hidden">
@@ -28,6 +48,27 @@ export default function OfferCard({ offer }: { offer: Offer }) {
       <div className="flex flex-1 flex-col p-6">
         <h3 className="text-[19px] leading-7 font-bold text-white">{offer.title}</h3>
         <p className="mt-1 text-[16.5px] leading-6 text-silver">{offer.benefit}</p>
+        {linkedCars.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {linkedCars.slice(0, 3).map((car) => (
+              <Link
+                key={car.id}
+                to={`/cars/${car.id}`}
+                className="rounded-full border border-gold/30 bg-ink-2 px-2.5 py-1 text-[11px] font-medium text-gold transition hover:border-gold hover:bg-gold/15"
+              >
+                {car.brand} {car.model}
+              </Link>
+            ))}
+            {linkedCars.length > 3 && (
+              <Link
+                to={`/cars?offer_id=${offer.id}`}
+                className="rounded-full border border-white/15 bg-ink-2 px-2.5 py-1 text-[11px] font-medium text-silver hover:border-gold"
+              >
+                +{linkedCars.length - 3}
+              </Link>
+            )}
+          </div>
+        )}
         {(offer.specialPrice || offer.specialInstallment) ? (
           <div className="mt-3 flex items-center justify-between border-t border-ink-2/60 pt-2.5 text-[13px] text-silver">
             {offer.specialPrice ? (
@@ -46,8 +87,10 @@ export default function OfferCard({ offer }: { offer: Offer }) {
             </div>
           ))}
         </div>
-        <Button to="/contact" className="mt-[19px] h-12 rounded-[19px] text-[16.5px]">
-          {t('offers.claim')}
+        <Button to={ctaTo} className="mt-auto pt-4">
+          <span className="flex h-12 w-full items-center justify-center rounded-[19px] text-[16.5px]">
+            {ctaLabel}
+          </span>
         </Button>
       </div>
     </article>

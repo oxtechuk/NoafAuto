@@ -157,14 +157,12 @@ export const HeroSlidesPage: React.FC = () => {
                 { key: 'is_active', title: t('common.status'), type: 'boolean' },
             ]}
             defaultFormData={{
-                button_url: '/cars',
-                secondary_button_url: '/blog/car-finance-guide',
                 sort_order: 1,
                 is_active: true,
             }}
             formFields={[
                 { name: 'badge', label: t('content.eyebrow', { defaultValue: 'النص العلوي (Eyebrow)' }), type: 'text', multilingual: true, placeholder: 'اختيارك يعكس طموحك' },
-                { name: 'title', label: t('content.main_title'), type: 'textarea', required: true, multilingual: true },
+                { name: 'title', label: t('content.main_title'), type: 'textarea', multilingual: true },
                 { name: 'description', label: t('content.description', { defaultValue: 'الوصف التفصيلي' }), type: 'textarea', multilingual: true },
                 { name: 'button_text', label: t('content.primary_button_text', { defaultValue: 'نص الزر الأول' }), type: 'text', multilingual: true, placeholder: 'اكتشف السيارات' },
                 { name: 'button_url', label: t('content.button_url'), type: 'text', placeholder: '/cars' },

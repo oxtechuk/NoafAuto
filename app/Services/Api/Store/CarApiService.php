@@ -253,7 +253,11 @@ final class CarApiService
         }
 
         if (! empty($filters['offer_id'])) {
-            $query->whereHas('offers', fn ($q) => $q->where('offers.id', $filters['offer_id']));
+            $offerId = (int) $filters['offer_id'];
+            $query->where(function (Builder $q) use ($offerId): void {
+                $q->whereHas('offers', fn (Builder $oq) => $oq->where('offers.id', $offerId))
+                    ->orWhereIn('id', Offer::query()->where('id', $offerId)->whereNotNull('car_id')->select('car_id'));
+            });
         }
     }
 

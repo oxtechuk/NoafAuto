@@ -1,5 +1,7 @@
 import React from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { apiClient } from '../../api/client';
 import { CrudTableManager, formatLocaleString } from '../../../shared/components/crm/CrudTableManager';
 
 // 1. Brands Page
@@ -229,14 +231,58 @@ export const SafetyFeaturesPage: React.FC = () => {
 // 9. Offers Manager Page
 export const OffersManagerPage: React.FC = () => {
     const { t } = useTranslation('admin');
+    const { data: carsList = [] } = useQuery({
+        queryKey: ['offers-car-options'],
+        queryFn: async () => {
+            const res = await apiClient.get('/api/v1/cars', { params: { per_page: 100 } });
+            return (res.data?.data || []) as any[];
+        },
+        staleTime: 60_000,
+    });
+
+    const carOptions = carsList.map((car) => {
+        const brandLabel = car.brand?.name ? formatLocaleString(car.brand.name) : '';
+        const nameLabel = car.name ? formatLocaleString(car.name) : car.model || `#${car.id}`;
+        return {
+            value: car.id,
+            label: `${brandLabel ? `${brandLabel} · ` : ''}${nameLabel}${car.year ? ` (${car.year})` : ''}`,
+        };
+    });
+
     return (
         <CrudTableManager
             title={t('catalog.offers_title')}
             subtitle={t('catalog.offers_sub')}
             endpoint="/api/v1/catalog/offers"
+            defaultFormData={{
+                tag: 'exclusive',
+                is_active: true,
+                car_ids: [],
+            }}
             columns={[
                 { key: 'image', title: t('catalog.offer_banner'), type: 'image' },
                 { key: 'title', title: t('catalog.offer_title') },
+                {
+                    key: 'cars_count',
+                    title: t('catalog.included_cars', { defaultValue: 'السيارات المشمولة' }),
+                    render: (_val, row) => {
+                        const summary: string[] = Array.isArray(row.cars_summary) ? row.cars_summary : [];
+                        if (summary.length === 0) {
+                            return <span className="text-xs text-slate-400">عرض عام</span>;
+                        }
+                        if (summary.length === 1) {
+                            return <span className="text-xs font-medium text-[var(--text-primary)]">{summary[0]}</span>;
+                        }
+                        return (
+                            <span
+                                title={summary.join('، ')}
+                                className="inline-block rounded-full bg-[var(--tenant-primary)]/10 px-2.5 py-0.5 text-xs font-bold text-[var(--tenant-primary)]"
+                            >
+                                {summary.length} سيارات
+                            </span>
+                        );
+                    },
+                },
                 {
                     key: 'tag',
                     title: t('catalog.offer_tag', { defaultValue: 'نوع العرض' }),
@@ -291,6 +337,12 @@ export const OffersManagerPage: React.FC = () => {
                         { label: 'جديد (New)', value: 'new' },
                         { label: 'محدود (Limited)', value: 'limited' },
                     ],
+                },
+                {
+                    name: 'car_ids',
+                    label: t('catalog.included_cars', { defaultValue: 'السيارات المشمولة في العرض (سيارة واحدة أو مجموعة)' }),
+                    type: 'multiselect',
+                    options: carOptions,
                 },
                 { name: 'discount_percent', label: t('catalog.discount_percent'), type: 'number', placeholder: '15' },
                 { name: 'special_price', label: t('catalog.special_price'), type: 'number' },

@@ -76,26 +76,32 @@ function Hero({ data }: { data?: SkHomeData | null }) {
   const { t, i18n } = useTranslation()
   const isAr = i18n.language.startsWith('ar')
   const slides = data?.hero_slides ?? []
+  const hasSlides = slides.length > 0
   const [activeIdx, setActiveIdx] = useState(0)
   const [bannerIdx, setBannerIdx] = useState(0)
 
   const activeSlide = slides[activeIdx] || slides[0] || null
   const heroSection = data?.page_sections?.hero
 
-  // Dynamic values from hero_slides with fallbacks to hero section / translations
-  const eyebrow = activeSlide?.badge || heroSection?.badge || t('home.eyebrow')
-  const title = activeSlide?.title || heroSection?.title || t('home.title')
-  const subtitle = activeSlide?.description || heroSection?.description || heroSection?.subtitle || t('home.subtitle')
-  const primaryBtnText = activeSlide?.button_text || heroSection?.button_text || t('home.exploreCars')
+  // When hero_slides are managed in admin, any field left blank stays hidden instead of falling back to defaults.
+  const eyebrow = (hasSlides ? activeSlide?.badge : (heroSection?.badge || t('home.eyebrow')))?.trim() || ''
+  const title = (hasSlides ? activeSlide?.title : (heroSection?.title || t('home.title')))?.trim() || ''
+  const subtitle = (hasSlides ? activeSlide?.description : (heroSection?.description || heroSection?.subtitle || t('home.subtitle')))?.trim() || ''
+  const primaryBtnText = (hasSlides ? activeSlide?.button_text : (heroSection?.button_text || t('home.exploreCars')))?.trim() || ''
   const primaryBtnUrl = normalizeStoreUrl(activeSlide?.button_url || heroSection?.button_url, '/cars')
-  const secondaryBtnText = activeSlide?.secondary_button_text || t('home.exploreFinance')
+  const secondaryBtnText = (hasSlides ? activeSlide?.secondary_button_text : t('home.exploreFinance'))?.trim() || ''
   const secondaryBtnUrl = normalizeStoreUrl(activeSlide?.secondary_button_url, '/blog/car-finance-guide')
+
   const rawSlideImage = activeSlide?.image_desktop || activeSlide?.image || data?.hero?.image || ''
   const useCampaignStage = !rawSlideImage || rawSlideImage.includes('cayenne-gts.png')
   const activeCampaign = DEFAULT_HERO_BANNERS[bannerIdx % DEFAULT_HERO_BANNERS.length]
-  const cardSubtitle = activeSlide?.card_subtitle || 'نواف أوتو · 2027'
-  const cardTitle = activeSlide?.card_title || (isAr ? 'عروض الكاش والأقساط' : 'Cash & Finance Offers')
-  const cardMonthlyPrice = activeSlide?.card_monthly_price ?? 740
+
+  const cardSubtitle = (hasSlides ? activeSlide?.card_subtitle : 'نواف أوتو · 2027')?.trim() || ''
+  const cardTitle = (hasSlides ? activeSlide?.card_title : (isAr ? 'عروض الكاش والأقساط' : 'Cash & Finance Offers'))?.trim() || ''
+  const cardMonthlyPrice = hasSlides ? activeSlide?.card_monthly_price : 740
+  const hasMonthlyPrice = cardMonthlyPrice !== null && cardMonthlyPrice !== undefined && Number(cardMonthlyPrice) > 0
+  const hasBottomCard = Boolean(cardSubtitle || cardTitle || hasMonthlyPrice)
+  const hasTextColumn = Boolean(eyebrow || title || subtitle || primaryBtnText || secondaryBtnText)
 
   useEffect(() => {
     if (!useCampaignStage) return
@@ -108,52 +114,68 @@ function Hero({ data }: { data?: SkHomeData | null }) {
   return (
     <section className="bg-ink">
       <div className="container-x">
-        <div className="grid items-center gap-10 border-b border-ink-2 pt-10 pb-14 lg:grid-cols-[1fr_614px] lg:gap-[64px] lg:pt-[46px] lg:pb-16">
-          <div className="lg:order-none">
-            {eyebrow && <p className="text-small text-gold">{eyebrow}</p>}
-            <h1 className="mt-6 text-[40px] leading-[52px] font-extrabold whitespace-pre-line text-white md:text-display md:leading-[76px]">
-              {title}
-            </h1>
-            <p className="mt-6 max-w-[452px] text-lead text-silver whitespace-pre-line">
-              {subtitle}
-            </p>
-            <div className="mt-7 flex items-center gap-2.5 sm:mt-9 sm:flex-wrap sm:gap-5">
-              <Button
-                to={primaryBtnUrl}
-                className="h-10 flex-auto whitespace-nowrap max-sm:px-3 max-sm:text-[13px] sm:h-[52px] sm:flex-none sm:min-w-[204px]"
-              >
-                {primaryBtnText}
-              </Button>
-              <Button
-                to={secondaryBtnUrl}
-                variant="outline-dark"
-                className="h-10 flex-auto whitespace-nowrap max-sm:px-3 max-sm:text-[13px] sm:h-[52px] sm:flex-none sm:min-w-[232px]"
-              >
-                {secondaryBtnText}
-              </Button>
-            </div>
-            <p className="mt-7 text-small whitespace-pre text-silver">{t('home.ways')}</p>
+        <div
+          className={`grid items-center gap-10 border-b border-ink-2 pt-10 pb-14 lg:pt-[46px] lg:pb-16 ${
+            hasTextColumn ? 'lg:grid-cols-[1fr_614px] lg:gap-[64px]' : 'grid-cols-1'
+          }`}
+        >
+          {hasTextColumn && (
+            <div className="lg:order-none">
+              {eyebrow && <p className="text-small text-gold">{eyebrow}</p>}
+              {title && (
+                <h1 className="mt-6 text-[40px] leading-[52px] font-extrabold whitespace-pre-line text-white md:text-display md:leading-[76px]">
+                  {title}
+                </h1>
+              )}
+              {subtitle && (
+                <p className="mt-6 max-w-[452px] text-lead text-silver whitespace-pre-line">
+                  {subtitle}
+                </p>
+              )}
+              {(primaryBtnText || secondaryBtnText) && (
+                <div className="mt-7 flex items-center gap-2.5 sm:mt-9 sm:flex-wrap sm:gap-5">
+                  {primaryBtnText && (
+                    <Button
+                      to={primaryBtnUrl}
+                      className="h-10 flex-auto whitespace-nowrap max-sm:px-3 max-sm:text-[13px] sm:h-[52px] sm:flex-none sm:min-w-[204px]"
+                    >
+                      {primaryBtnText}
+                    </Button>
+                  )}
+                  {secondaryBtnText && (
+                    <Button
+                      to={secondaryBtnUrl}
+                      variant="outline-dark"
+                      className="h-10 flex-auto whitespace-nowrap max-sm:px-3 max-sm:text-[13px] sm:h-[52px] sm:flex-none sm:min-w-[232px]"
+                    >
+                      {secondaryBtnText}
+                    </Button>
+                  )}
+                </div>
+              )}
+              <p className="mt-7 text-small whitespace-pre text-silver">{t('home.ways')}</p>
 
-            {/* Slide Indicators if multiple hero slides exist */}
-            {!useCampaignStage && slides.length > 1 && (
-              <div className="mt-6 flex items-center gap-2">
-                {slides.map((s, idx) => (
-                  <button
-                    key={s.id || idx}
-                    type="button"
-                    onClick={() => setActiveIdx(idx)}
-                    className={`h-2.5 rounded-full transition-all ${
-                      idx === activeIdx ? 'w-8 bg-gold' : 'w-2.5 bg-ink-2 hover:bg-silver/40'
-                    }`}
-                    aria-label={`Slide ${idx + 1}`}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
+              {/* Slide Indicators if multiple hero slides exist */}
+              {!useCampaignStage && slides.length > 1 && (
+                <div className="mt-6 flex items-center gap-2">
+                  {slides.map((s, idx) => (
+                    <button
+                      key={s.id || idx}
+                      type="button"
+                      onClick={() => setActiveIdx(idx)}
+                      className={`h-2.5 rounded-full transition-all ${
+                        idx === activeIdx ? 'w-8 bg-gold' : 'w-2.5 bg-ink-2 hover:bg-silver/40'
+                      }`}
+                      aria-label={`Slide ${idx + 1}`}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* 16:9 Campaign Banner Stage */}
-          <div className="relative lg:self-center">
+          <div className={`relative lg:self-center ${!hasTextColumn ? 'mx-auto w-full max-w-5xl' : ''}`}>
             {useCampaignStage ? (
               <div className="space-y-3">
                 <Link
@@ -162,7 +184,7 @@ function Hero({ data }: { data?: SkHomeData | null }) {
                 >
                   <img
                     src={asset(activeCampaign.image)}
-                    alt={title}
+                    alt={title || cardTitle || 'Nawaf Auto'}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                   />
                 </Link>
@@ -186,30 +208,51 @@ function Hero({ data }: { data?: SkHomeData | null }) {
                 </div>
               </div>
             ) : (
+              <div className="space-y-3">
+                <Link
+                  to={primaryBtnUrl}
+                  className="group block aspect-[16/9] w-full overflow-hidden rounded-2xl border border-gold/30 bg-ink-2 shadow-2xl transition hover:border-gold"
+                >
+                  <img
+                    src={rawSlideImage}
+                    alt={title || cardTitle || 'Nawaf Auto'}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </Link>
+                {!hasTextColumn && slides.length > 1 && (
+                  <div className="flex justify-center gap-2">
+                    {slides.map((s, idx) => (
+                      <button
+                        key={s.id || idx}
+                        type="button"
+                        onClick={() => setActiveIdx(idx)}
+                        className={`h-2.5 rounded-full transition-all ${
+                          idx === activeIdx ? 'w-8 bg-gold' : 'w-2.5 bg-ink-2 hover:bg-silver/40'
+                        }`}
+                        aria-label={`Slide ${idx + 1}`}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            {hasBottomCard && (
               <Link
                 to={primaryBtnUrl}
-                className="group block aspect-[16/9] w-full overflow-hidden rounded-2xl border border-gold/30 bg-ink-2 shadow-2xl transition hover:border-gold"
+                className="mt-4 flex items-center justify-between rounded-2xl bg-cream px-6 py-4 shadow-sm transition hover:bg-sand"
               >
-                <img
-                  src={rawSlideImage}
-                  alt={title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                />
+                <div>
+                  {cardSubtitle && <p className="text-small text-muted">{cardSubtitle}</p>}
+                  {cardTitle && <p className="text-h3 font-bold text-ink">{cardTitle}</p>}
+                </div>
+                {hasMonthlyPrice && (
+                  <div className="text-end">
+                    <p className="text-small text-muted">{t('common.monthly')}</p>
+                    <p className="text-h3 font-bold text-ink">{sar(Number(cardMonthlyPrice))}</p>
+                  </div>
+                )}
               </Link>
             )}
-            <Link
-              to={primaryBtnUrl}
-              className="mt-4 flex items-center justify-between rounded-2xl bg-cream px-6 py-4 shadow-sm transition hover:bg-sand"
-            >
-              <div>
-                <p className="text-small text-muted">{cardSubtitle}</p>
-                <p className="text-h3 font-bold text-ink">{cardTitle}</p>
-              </div>
-              <div className="text-end">
-                <p className="text-small text-muted">{t('common.monthly')}</p>
-                <p className="text-h3 font-bold text-ink">{sar(cardMonthlyPrice)}</p>
-              </div>
-            </Link>
           </div>
         </div>
       </div>

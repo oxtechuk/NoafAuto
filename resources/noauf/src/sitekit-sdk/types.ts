@@ -47,6 +47,7 @@ export interface SkCategory {
 
 export interface SkOffer {
   id: number
+  car_id?: number | null
   title: string
   description: string | null
   image: string | null
@@ -57,6 +58,7 @@ export interface SkOffer {
   starts_at: string | null
   ends_at: string | null
   is_active: boolean
+  cars?: SkCar[]
 }
 
 export interface SkCar {
@@ -328,5 +330,6 @@ export interface SkCarQuery {
   fuel?: string
   min_price?: number
   max_price?: number
+  offer_id?: number
   sort?: 'latest' | 'price_asc' | 'price_desc' | 'year_desc'
 }

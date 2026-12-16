@@ -33,7 +33,7 @@ export interface CrudColumn {
 export interface CrudFormField {
     name: string;
     label: string;
-    type: 'text' | 'textarea' | 'number' | 'switch' | 'select' | 'file' | 'color';
+    type: 'text' | 'textarea' | 'number' | 'switch' | 'select' | 'multiselect' | 'file' | 'color';
     options?: { label: string; value: string | number }[];
     required?: boolean;
     multilingual?: boolean; // Renders AR and EN
@@ -87,6 +87,7 @@ export const CrudTableManager: React.FC<CrudTableManagerProps> = ({
     const [fileUploads, setFileUploads] = useState<Record<string, File>>({});
     const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
     const [formError, setFormError] = useState<string | null>(null);
+    const [multiSearch, setMultiSearch] = useState<Record<string, string>>({});
 
     // Fetch list query
     const debouncedSearch = useDebouncedValue(search.trim());
@@ -130,15 +131,18 @@ export const CrudTableManager: React.FC<CrudTableManagerProps> = ({
         setEditingItem(null);
         setFormError(null);
         setFileUploads({});
+        setMultiSearch({});
         const initData: Record<string, any> = { ...defaultFormData };
         formFields.forEach((field) => {
             if (field.multilingual) {
-                initData[`${field.name}_ar`] = '';
-                initData[`${field.name}_en`] = '';
+                initData[`${field.name}_ar`] = defaultFormData[`${field.name}_ar`] ?? '';
+                initData[`${field.name}_en`] = defaultFormData[`${field.name}_en`] ?? '';
             } else if (field.type === 'switch') {
-                initData[field.name] = true;
+                initData[field.name] = defaultFormData[field.name] ?? true;
+            } else if (field.type === 'multiselect') {
+                initData[field.name] = Array.isArray(defaultFormData[field.name]) ? defaultFormData[field.name] : [];
             } else {
-                initData[field.name] = '';
+                initData[field.name] = defaultFormData[field.name] ?? '';
             }
         });
         setFormData(initData);
@@ -150,6 +154,7 @@ export const CrudTableManager: React.FC<CrudTableManagerProps> = ({
         setEditingItem(item);
         setFormError(null);
         setFileUploads({});
+        setMultiSearch({});
         const initData: Record<string, any> = { ...item };
         formFields.forEach((field) => {
             if (field.multilingual) {
@@ -161,6 +166,8 @@ export const CrudTableManager: React.FC<CrudTableManagerProps> = ({
                     item[`${field.name}_translations`]?.en ||
                     item[field.name]?.en ||
                     '';
+            } else if (field.type === 'multiselect') {
+                initData[field.name] = Array.isArray(item[field.name]) ? item[field.name] : [];
             }
         });
         setFormData(initData);
@@ -188,6 +195,13 @@ export const CrudTableManager: React.FC<CrudTableManagerProps> = ({
 
                     if (typeof v === 'boolean') {
                         fd.append(k, v ? '1' : '0');
+                    } else if (Array.isArray(v)) {
+                        if (k === 'car_ids') fd.append('sync_cars', '1');
+                        v.forEach((entry) => {
+                            if (entry !== undefined && entry !== null) {
+                                fd.append(`${k}[]`, String(entry));
+                            }
+                        });
                     } else if (v !== undefined && v !== null && typeof v !== 'object') {
                         fd.append(k, String(v));
                     }
@@ -238,7 +252,13 @@ export const CrudTableManager: React.FC<CrudTableManagerProps> = ({
             setEditingItem(null);
         },
         onError: (err: any) => {
+            const errors = err.response?.data?.errors;
+            const firstFieldError =
+                errors && typeof errors === 'object'
+                    ? Object.values(errors).flat().find((x): x is string => typeof x === 'string')
+                    : null;
             const msg =
+                firstFieldError ||
                 err.response?.data?.message ||
                 err.response?.data?.error ||
                 'حدث خطأ أثناء الحفظ، يرجى مراجعة الحقول.';
@@ -552,6 +572,85 @@ export const CrudTableManager: React.FC<CrudTableManagerProps> = ({
                                                 }
                                                 className="h-4 w-4 rounded border-slate-300 text-[var(--tenant-primary)] focus:ring-[var(--tenant-primary)]"
                                             />
+                                        </div>
+                                    );
+                                }
+
+                                if (field.type === 'multiselect') {
+                                    const selectedValues: (string | number)[] = Array.isArray(formData[field.name])
+                                        ? formData[field.name]
+                                        : [];
+                                    const q = (multiSearch[field.name] || '').trim().toLowerCase();
+                                    const visibleOpts = (field.options || []).filter((opt) =>
+                                        !q || opt.label.toLowerCase().includes(q)
+                                    );
+                                    const toggleValue = (val: string | number) => {
+                                        const exists = selectedValues.some((s) => String(s) === String(val));
+                                        const next = exists
+                                            ? selectedValues.filter((s) => String(s) !== String(val))
+                                            : [...selectedValues, val];
+                                        setFormData({ ...formData, [field.name]: next });
+                                    };
+                                    return (
+                                        <div key={field.name} className="space-y-2 rounded-lg border border-[var(--border-default)] p-3 bg-[var(--surface-secondary)]/40">
+                                            <div className="flex items-center justify-between gap-2">
+                                                <label className="text-xs font-semibold text-[var(--text-secondary)]">
+                                                    {field.label}
+                                                </label>
+                                                <div className="flex items-center gap-2 text-[11px]">
+                                                    <span className="rounded-full bg-[var(--tenant-primary)]/10 px-2 py-0.5 font-bold text-[var(--tenant-primary)]">
+                                                        {selectedValues.length} مختار
+                                                    </span>
+                                                    {selectedValues.length > 0 && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => setFormData({ ...formData, [field.name]: [] })}
+                                                            className="text-rose-600 hover:underline"
+                                                        >
+                                                            مسح
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+                                            <Input
+                                                type="text"
+                                                value={multiSearch[field.name] || ''}
+                                                onChange={(e) =>
+                                                    setMultiSearch({
+                                                        ...multiSearch,
+                                                        [field.name]: e.target.value,
+                                                    })
+                                                }
+                                                placeholder="ابحث عن سيارة..."
+                                                className="text-xs"
+                                            />
+                                            <div className="max-h-44 overflow-y-auto space-y-1 rounded-md border border-[var(--border-default)] bg-[var(--surface-primary)] p-2">
+                                                {visibleOpts.length === 0 ? (
+                                                    <p className="py-3 text-center text-xs text-slate-400">لا توجد خيارات مطابقة</p>
+                                                ) : (
+                                                    visibleOpts.map((opt) => {
+                                                        const checked = selectedValues.some((s) => String(s) === String(opt.value));
+                                                        return (
+                                                            <label
+                                                                key={opt.value}
+                                                                className={`flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-xs cursor-pointer transition-colors ${
+                                                                    checked
+                                                                        ? 'bg-[var(--tenant-primary)]/10 text-[var(--text-primary)] font-semibold'
+                                                                        : 'hover:bg-[var(--surface-secondary)] text-[var(--text-secondary)]'
+                                                                }`}
+                                                            >
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={checked}
+                                                                    onChange={() => toggleValue(opt.value)}
+                                                                    className="h-3.5 w-3.5 rounded border-slate-300 text-[var(--tenant-primary)]"
+                                                                />
+                                                                <span className="truncate">{opt.label}</span>
+                                                            </label>
+                                                        );
+                                                    })
+                                                )}
+                                            </div>
                                         </div>
                                     );
                                 }

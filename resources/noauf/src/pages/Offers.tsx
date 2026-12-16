@@ -126,7 +126,8 @@ export default function Offers() {
 }
 
 function FeaturedOffer({ offer }: { offer: Offer }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const isAr = i18n.language.startsWith('ar')
   const time = useCountdown(offer.endsAt)
   const units = [
     { v: time.days, l: t('offers.days') },
@@ -134,6 +135,24 @@ function FeaturedOffer({ offer }: { offer: Offer }) {
     { v: time.minutes, l: t('offers.minutes') },
     { v: time.seconds, l: t('offers.seconds') },
   ]
+  const linkedCars = offer.cars ?? []
+  const ctaTo =
+    linkedCars.length === 1
+      ? `/cars/${linkedCars[0].id}`
+      : linkedCars.length > 1
+        ? `/cars?offer_id=${offer.id}`
+        : '/contact'
+  const ctaLabel =
+    linkedCars.length === 1
+      ? isAr
+        ? 'عرض السيارة والاستفادة'
+        : 'View car & claim'
+      : linkedCars.length > 1
+        ? isAr
+          ? `تصفح سيارات العرض (${linkedCars.length})`
+          : `Browse offer cars (${linkedCars.length})`
+        : t('offers.view')
+
   return (
     <div className="grid overflow-hidden rounded-lg bg-ink lg:grid-cols-2">
       <div className="flex flex-col px-6 py-8 lg:px-8">
@@ -148,6 +167,27 @@ function FeaturedOffer({ offer }: { offer: Offer }) {
         </div>
         <h2 className="mt-6 text-h2 font-bold text-white">{offer.title}</h2>
         <p className="mt-3 text-h3 font-bold text-gold">{offer.benefit}</p>
+        {linkedCars.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {linkedCars.slice(0, 6).map((car) => (
+              <Link
+                key={car.id}
+                to={`/cars/${car.id}`}
+                className="rounded-full border border-gold/35 bg-ink-2 px-3 py-1 text-tiny font-medium text-gold transition hover:border-gold hover:bg-gold/15"
+              >
+                {car.brand} {car.model} · {car.year}
+              </Link>
+            ))}
+            {linkedCars.length > 6 && (
+              <Link
+                to={`/cars?offer_id=${offer.id}`}
+                className="rounded-full border border-white/15 bg-ink-2 px-3 py-1 text-tiny font-medium text-silver hover:border-gold"
+              >
+                +{linkedCars.length - 6}
+              </Link>
+            )}
+          </div>
+        )}
         {(offer.specialPrice || offer.specialInstallment) ? (
           <div className="mt-4 flex flex-wrap items-center gap-6 border-t border-ink-2 pt-4">
             {offer.specialPrice ? (
@@ -174,7 +214,7 @@ function FeaturedOffer({ offer }: { offer: Offer }) {
           ))}
         </div>
         <div className="mt-[26px] flex flex-wrap items-center gap-10">
-          <Button to="/contact" className="h-12 w-[200px]">{t('offers.view')}</Button>
+          <Button to={ctaTo} className="h-12 min-w-[200px] px-6">{ctaLabel}</Button>
           <span className="text-small text-silver">{t('offers.endingSoon')}</span>
         </div>
       </div>
