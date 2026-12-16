@@ -11,6 +11,7 @@ import { currentLang, tr } from '@/services/api'
 import type { SkBlogPost, SkBlogPostDetail, SkBrand, SkCar, SkCarDetail, SkCarQuery, SkCarsMeta, SkContactSubject, SkFaq, SkOffer, SkPaginated, SkPartner, SkTestimonial } from './types'
 
 const PLACEHOLDER_IMAGE = `${import.meta.env.BASE_URL}images/cars/mercedes-thumb.jpg`
+const OFFER_PLACEHOLDER_IMAGE = `${import.meta.env.BASE_URL}images/banners/offers-2027.png`
 
 /* ---------------------------------------------------------------- registry */
 
@@ -161,7 +162,7 @@ export function toOffer(o: SkOffer, featured = false): Offer {
     id: String(o.id),
     title: o.title,
     benefit: o.description ?? '',
-    image: o.image || PLACEHOLDER_IMAGE,
+    image: o.image || OFFER_PLACEHOLDER_IMAGE,
     tag,
     tagLabel: offerTagLabels[tag] ? tr(offerTagLabels[tag]) : (o.tag || 'عروض مميزة'),
     endsAt: o.ends_at ?? new Date(Date.now() + 30 * 864e5).toISOString(),

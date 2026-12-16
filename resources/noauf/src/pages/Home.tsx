@@ -56,6 +56,7 @@ export default function Home() {
       <CarFinder data={homeData} />
       <Brands data={homeData} />
       <LatestCars data={homeData} />
+      <CampaignBanners data={homeData} />
       <Services data={homeData} />
       <SelectedOffers data={homeData} />
       <BudgetCollection data={homeData} />
@@ -65,10 +66,18 @@ export default function Home() {
   )
 }
 
+const DEFAULT_HERO_BANNERS = [
+  { id: 'hero-2027', image: '/images/banners/hero-2027.png', to: '/cars' },
+  { id: 'offers-2027', image: '/images/banners/offers-2027.png', to: '/offers' },
+  { id: 'finance-2027', image: '/images/banners/finance-2027.png', to: '/finance/calculator' },
+]
+
 function Hero({ data }: { data?: SkHomeData | null }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const isAr = i18n.language.startsWith('ar')
   const slides = data?.hero_slides ?? []
   const [activeIdx, setActiveIdx] = useState(0)
+  const [bannerIdx, setBannerIdx] = useState(0)
 
   const activeSlide = slides[activeIdx] || slides[0] || null
   const heroSection = data?.page_sections?.hero
@@ -81,18 +90,25 @@ function Hero({ data }: { data?: SkHomeData | null }) {
   const primaryBtnUrl = normalizeStoreUrl(activeSlide?.button_url || heroSection?.button_url, '/cars')
   const secondaryBtnText = activeSlide?.secondary_button_text || t('home.exploreFinance')
   const secondaryBtnUrl = normalizeStoreUrl(activeSlide?.secondary_button_url, '/blog/car-finance-guide')
-  const stageText = activeSlide?.subtitle || t('home.stageText')
-  const slideImage = activeSlide?.image_desktop || activeSlide?.image || data?.hero?.image || asset('/images/cars/cayenne-gts.png')
-  const stageCarName = activeSlide?.stage_car_name || activeSlide?.card_title || 'PORSCHE CAYENNE GTS'
-  const stageCarTag = activeSlide?.stage_car_tag || '2024 / SUV'
-  const cardSubtitle = activeSlide?.card_subtitle || 'Porsche · 2024'
-  const cardTitle = activeSlide?.card_title || 'Cayenne GTS'
-  const cardMonthlyPrice = activeSlide?.card_monthly_price ?? 10600
+  const rawSlideImage = activeSlide?.image_desktop || activeSlide?.image || data?.hero?.image || ''
+  const useCampaignStage = !rawSlideImage || rawSlideImage.includes('cayenne-gts.png')
+  const activeCampaign = DEFAULT_HERO_BANNERS[bannerIdx % DEFAULT_HERO_BANNERS.length]
+  const cardSubtitle = activeSlide?.card_subtitle || 'نواف أوتو · 2027'
+  const cardTitle = activeSlide?.card_title || (isAr ? 'عروض الكاش والأقساط' : 'Cash & Finance Offers')
+  const cardMonthlyPrice = activeSlide?.card_monthly_price ?? 740
+
+  useEffect(() => {
+    if (!useCampaignStage) return
+    const timer = window.setInterval(() => {
+      setBannerIdx((prev) => (prev + 1) % DEFAULT_HERO_BANNERS.length)
+    }, 5500)
+    return () => window.clearInterval(timer)
+  }, [useCampaignStage])
 
   return (
     <section className="bg-ink">
       <div className="container-x">
-        <div className="grid gap-12 border-b border-ink-2 pt-10 pb-24 lg:grid-cols-[1fr_614px] lg:gap-[82px] lg:pt-[46px] lg:pb-[99px]">
+        <div className="grid items-center gap-10 border-b border-ink-2 pt-10 pb-14 lg:grid-cols-[1fr_614px] lg:gap-[64px] lg:pt-[46px] lg:pb-16">
           <div className="lg:order-none">
             {eyebrow && <p className="text-small text-gold">{eyebrow}</p>}
             <h1 className="mt-6 text-[40px] leading-[52px] font-extrabold whitespace-pre-line text-white md:text-display md:leading-[76px]">
@@ -119,7 +135,7 @@ function Hero({ data }: { data?: SkHomeData | null }) {
             <p className="mt-7 text-small whitespace-pre text-silver">{t('home.ways')}</p>
 
             {/* Slide Indicators if multiple hero slides exist */}
-            {slides.length > 1 && (
+            {!useCampaignStage && slides.length > 1 && (
               <div className="mt-6 flex items-center gap-2">
                 {slides.map((s, idx) => (
                   <button
@@ -136,27 +152,54 @@ function Hero({ data }: { data?: SkHomeData | null }) {
             )}
           </div>
 
-          {/* Champagne vehicle stage */}
-          <div className="relative mt-4 lg:mt-[45px] lg:self-start">
-            <div className="relative h-[300px] rounded-3xl bg-gold sm:h-[394px]" dir="ltr">
-              <p className="absolute top-3 left-[22px] text-[40px] leading-[52px] font-extrabold whitespace-pre-line text-bronze sm:text-display">
-                {stageText}
-              </p>
-              <img
-                src={slideImage}
-                alt={title}
-                className="absolute top-[54px] left-0 h-[220px] w-full object-contain sm:-left-[26px] sm:h-[350px] sm:w-[670px] sm:max-w-none"
-              />
-              <span className="absolute bottom-[30px] left-6 text-small text-ink">
-                {stageCarName}
-              </span>
-              <span className="absolute right-6 bottom-[30px] text-small text-ink">
-                {stageCarTag}
-              </span>
-            </div>
+          {/* 16:9 Campaign Banner Stage */}
+          <div className="relative lg:self-center">
+            {useCampaignStage ? (
+              <div className="space-y-3">
+                <Link
+                  to={activeCampaign.to}
+                  className="group relative block aspect-[16/9] w-full overflow-hidden rounded-2xl border border-gold/35 bg-ink-2 shadow-2xl transition hover:border-gold"
+                >
+                  <img
+                    src={asset(activeCampaign.image)}
+                    alt={title}
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  />
+                </Link>
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-2">
+                    {DEFAULT_HERO_BANNERS.map((b, idx) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => setBannerIdx(idx)}
+                        className={`h-2.5 rounded-full transition-all ${
+                          idx === bannerIdx ? 'w-8 bg-gold' : 'w-2.5 bg-ink-2 hover:bg-silver/40'
+                        }`}
+                        aria-label={`Banner ${idx + 1}`}
+                      />
+                    ))}
+                  </div>
+                  <Link to="/offers" className="text-tiny font-bold text-gold hover:underline">
+                    {isAr ? 'استكشف جميع عروض 2027' : 'Explore 2027 offers'} →
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <Link
+                to={primaryBtnUrl}
+                className="group block aspect-[16/9] w-full overflow-hidden rounded-2xl border border-gold/30 bg-ink-2 shadow-2xl transition hover:border-gold"
+              >
+                <img
+                  src={rawSlideImage}
+                  alt={title}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+              </Link>
+            )}
             <Link
               to={primaryBtnUrl}
-              className="absolute inset-x-4 -bottom-[69px] flex items-center justify-between rounded-2xl bg-cream px-6 py-4 shadow-sm sm:inset-x-[28px]"
+              className="mt-4 flex items-center justify-between rounded-2xl bg-cream px-6 py-4 shadow-sm transition hover:bg-sand"
             >
               <div>
                 <p className="text-small text-muted">{cardSubtitle}</p>
@@ -225,7 +268,7 @@ function CarFinder({ data }: { data?: SkHomeData | null }) {
     : (filterOpts?.brands ?? [])
 
   return (
-    <section className="bg-cream pt-24 pb-[30px] lg:pt-7">
+    <section className="bg-cream pt-8 pb-[30px] lg:pt-7">
       <div className="container-x">
         {eyebrow && <p className="text-tiny font-medium text-bronze">{eyebrow}</p>}
         <h2 className="mt-1.5 text-[28px] leading-[38px] font-bold md:text-h2 md:leading-[46px]">{title}</h2>
@@ -330,6 +373,75 @@ function LatestCars({ data }: { data?: SkHomeData | null }) {
               <CarCard key={c.id} car={c} className={cardW} />
             ))}
           </Carousel>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function CampaignBanners({ data }: { data?: SkHomeData | null }) {
+  const { i18n } = useTranslation()
+  const isAr = i18n.language.startsWith('ar')
+
+  const cmsBanners = (data?.promo_banners ?? []).filter((b) => Boolean(b.image))
+  const banners =
+    cmsBanners.length > 0
+      ? cmsBanners.map((b) => ({
+          key: String(b.id),
+          image: b.image!,
+          title: b.title,
+          to: normalizeStoreUrl(b.button_url, '/offers'),
+        }))
+      : [
+          {
+            key: 'offers-2027',
+            image: asset('/images/banners/offers-2027.png'),
+            title: isAr ? 'عروض موديلات 2027 — كاش أو قسط بدون دفعة أولى' : '2027 Model Offers — Cash or Installments',
+            to: '/offers',
+          },
+          {
+            key: 'finance-2027',
+            image: asset('/images/banners/finance-2027.png'),
+            title: isAr ? 'تمويل سيارات 2027 — 0% دفعة أولى و0% رسوم إدارية' : '2027 Car Finance — 0% Down Payment',
+            to: '/finance/calculator',
+          },
+        ]
+
+  return (
+    <section className="bg-cream py-8">
+      <div className="container-x">
+        <div className={`grid gap-6 ${banners.length === 1 ? 'grid-cols-1' : 'md:grid-cols-2'}`}>
+          {banners.map((b) =>
+            isExternalUrl(b.to) ? (
+              <a
+                key={b.key}
+                href={b.to}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative block aspect-[16/9] overflow-hidden rounded-2xl border border-gold/30 bg-ink shadow-md transition hover:-translate-y-0.5 hover:border-gold hover:shadow-xl"
+              >
+                <img
+                  src={b.image}
+                  alt={b.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+              </a>
+            ) : (
+              <Link
+                key={b.key}
+                to={b.to}
+                className="group relative block aspect-[16/9] overflow-hidden rounded-2xl border border-gold/30 bg-ink shadow-md transition hover:-translate-y-0.5 hover:border-gold hover:shadow-xl"
+              >
+                <img
+                  src={b.image}
+                  alt={b.title}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+              </Link>
+            ),
+          )}
         </div>
       </div>
     </section>
@@ -472,11 +584,19 @@ function SelectedOffers({ data }: { data?: SkHomeData | null }) {
         />
         <div className="mt-9">
           <Carousel count={cars.length + 1} bleed>
-            <div className={`${cardW} flex min-h-[450px] flex-col rounded-3xl bg-ink px-7 pt-7 pb-[30px]`}>
+            <div className={`${cardW} flex min-h-[450px] flex-col rounded-3xl bg-ink px-6 pt-6 pb-[26px]`}>
+              <Link to={bannerUrl} className="mb-4 block aspect-[16/9] overflow-hidden rounded-xl border border-gold/30">
+                <img
+                  src={banner?.image && !banner.image.includes('cayenne-gts.png') ? banner.image : asset('/images/banners/offers-2027.png')}
+                  alt={bannerTitle}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                />
+              </Link>
               <p className="text-tiny font-medium text-gold" dir="ltr">{bannerLabel}</p>
-              <h3 className="mt-11 text-h1 font-extrabold whitespace-pre-line text-white">{bannerTitle}</h3>
-              <p className="mt-6 text-lead whitespace-pre-line text-silver">{bannerText}</p>
-              <div className="mt-auto border-t border-ink-2 pt-7">
+              <h3 className="mt-3 text-h2 font-extrabold whitespace-pre-line text-white">{bannerTitle}</h3>
+              <p className="mt-2.5 text-small whitespace-pre-line text-silver">{bannerText}</p>
+              <div className="mt-auto border-t border-ink-2 pt-5">
                 <Link to={bannerUrl} className="text-body font-bold text-gold hover:underline">{bannerAction}</Link>
               </div>
             </div>

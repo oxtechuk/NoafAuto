@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { asset } from '@/lib/asset'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Car } from '@/types'
 import Button from '@/components/ui/Button'
@@ -388,6 +389,16 @@ function StepDetails({ lead, setLead, busy, onNext }: { lead: { name: string; ph
       }
       aside={
         <>
+          <Link
+            to="/offers"
+            className="mb-6 block aspect-[16/9] overflow-hidden rounded-2xl border border-gold/30 bg-ink shadow-md transition hover:border-gold"
+          >
+            <img
+              src={asset('/images/banners/finance-2027.png')}
+              alt={t('finance.whyTitle')}
+              className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.02]"
+            />
+          </Link>
           <DarkAside>
             <h3 className="text-h3 font-bold">{t('finance.whyTitle')}</h3>
             <p className="mt-[34px] text-lead">{t('finance.whyText')}</p>

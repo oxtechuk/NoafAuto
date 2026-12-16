@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { asset } from '@/lib/asset'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Offer, OfferTag } from '@/types'
@@ -27,6 +28,29 @@ export default function Offers() {
           </p>
           <h1 className="mt-6 text-[36px] leading-[48px] font-extrabold md:text-h1 md:leading-[56px]">{t('offers.title')}</h1>
           <p className="mt-3 text-lead text-muted">{t('offers.subtitle')}</p>
+
+          <div className="mt-7 grid gap-5 md:grid-cols-2">
+            <Link
+              to="/cars"
+              className="group relative block aspect-[16/9] overflow-hidden rounded-2xl border border-gold/30 bg-ink shadow-md transition hover:-translate-y-0.5 hover:border-gold hover:shadow-xl"
+            >
+              <img
+                src={asset('/images/banners/offers-2027.png')}
+                alt={t('offers.title')}
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            </Link>
+            <Link
+              to="/finance/calculator"
+              className="group relative block aspect-[16/9] overflow-hidden rounded-2xl border border-gold/30 bg-ink shadow-md transition hover:-translate-y-0.5 hover:border-gold hover:shadow-xl"
+            >
+              <img
+                src={asset('/images/banners/finance-2027.png')}
+                alt={t('common.applyFinance')}
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -154,8 +178,12 @@ function FeaturedOffer({ offer }: { offer: Offer }) {
           <span className="text-small text-silver">{t('offers.endingSoon')}</span>
         </div>
       </div>
-      <div className="flex flex-col">
-        <img src={offer.image} alt={offer.title} className="h-[260px] w-full flex-1 object-cover lg:h-[368px]" />
+      <div className="flex flex-col justify-between bg-ink-2">
+        <img
+          src={offer.image && !offer.image.includes('cayenne-gts.png') ? offer.image : asset('/images/banners/offers-2027.png')}
+          alt={offer.title}
+          className="aspect-[16/9] w-full flex-1 object-cover lg:aspect-auto lg:h-[368px]"
+        />
         <p className="flex h-12 items-center justify-center bg-sand text-small text-bronze">{t('offers.artworkCaption')}</p>
       </div>
     </div>

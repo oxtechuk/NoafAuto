@@ -38,8 +38,8 @@ export default function About() {
               <Button to="/contact" className="h-12 w-[152px] bg-ink-2 text-white hover:bg-[#45464a]">{t('common.contactUs')}</Button>
             </div>
           </div>
-          <figure className="overflow-hidden rounded-lg lg:mt-8">
-            <img src={asset('/images/finance/cover.png')} alt="" className="h-[300px] w-full object-cover" />
+          <figure className="overflow-hidden rounded-2xl border border-gold/25 bg-ink-2 shadow-xl lg:mt-8">
+            <img src={asset('/images/banners/hero-2027.png')} alt={t('about.title')} className="aspect-[16/9] w-full object-cover" />
             <figcaption className="flex h-[52px] items-center bg-ink-2 px-6 text-small text-gold">{t('about.photoCaption')}</figcaption>
           </figure>
         </div>

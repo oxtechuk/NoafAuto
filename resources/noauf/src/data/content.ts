@@ -37,13 +37,13 @@ const inFromNow = (d: number, h: number, m: number, s = 0) =>
   new Date(Date.now() + (((d * 24 + h) * 60 + m) * 60 + s) * 1000).toISOString()
 
 export const offers: { id: string; title: L; benefit: L; image: string; tag: OfferTag; endsAt: string; featured?: boolean }[] = [
-  { id: 'ramadan', ...ramadan, image: '/images/offers/ramadan-art.png', tag: 'limited', endsAt: inFromNow(4, 23, 40, 3), featured: true },
-  { id: 'o1', ...ramadan, image: '/images/offers/ramadan-offer.jpg', tag: 'limited', endsAt: inFromNow(4, 23, 40) },
-  { id: 'o2', ...ramadan, image: '/images/offers/ramadan-offer.jpg', tag: 'popular', endsAt: inFromNow(4, 23, 40) },
-  { id: 'o3', ...ramadan, image: '/images/offers/ramadan-offer.jpg', tag: 'exclusive', endsAt: inFromNow(4, 23, 40) },
-  { id: 'o4', ...ramadan, image: '/images/offers/ramadan-offer.jpg', tag: 'new', endsAt: inFromNow(4, 23, 40) },
-  { id: 'o5', ...ramadan, image: '/images/offers/ramadan-offer.jpg', tag: 'limited', endsAt: inFromNow(4, 23, 40) },
-  { id: 'o6', ...ramadan, image: '/images/offers/ramadan-offer.jpg', tag: 'popular', endsAt: inFromNow(4, 23, 40) },
+  { id: 'ramadan', ...ramadan, image: '/images/banners/offers-2027.png', tag: 'limited', endsAt: inFromNow(4, 23, 40, 3), featured: true },
+  { id: 'o1', ...ramadan, image: '/images/banners/hero-2027.png', tag: 'limited', endsAt: inFromNow(4, 23, 40) },
+  { id: 'o2', ...ramadan, image: '/images/banners/finance-2027.png', tag: 'popular', endsAt: inFromNow(4, 23, 40) },
+  { id: 'o3', ...ramadan, image: '/images/banners/offers-2027.png', tag: 'exclusive', endsAt: inFromNow(4, 23, 40) },
+  { id: 'o4', ...ramadan, image: '/images/banners/hero-2027.png', tag: 'new', endsAt: inFromNow(4, 23, 40) },
+  { id: 'o5', ...ramadan, image: '/images/banners/finance-2027.png', tag: 'limited', endsAt: inFromNow(4, 23, 40) },
+  { id: 'o6', ...ramadan, image: '/images/banners/offers-2027.png', tag: 'popular', endsAt: inFromNow(4, 23, 40) },
 ]
 
 const evArticle = {

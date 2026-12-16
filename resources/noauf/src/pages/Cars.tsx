@@ -69,8 +69,10 @@ export default function Cars() {
   const heroTitle = carsHero?.title?.trim() || t('cars.title')
   const heroIntro = carsHero?.subtitle?.trim() || t('cars.intro')
   const heroBrandLine = carsHero?.brand_line?.trim() || t('cars.brandLine')
-  const heroImage = carsHero?.image || asset('/images/cars/cayenne-gts.png')
-  const heroTag = carsHero?.tag?.trim() || 'PORSCHE\u00a0 / \u00a0CAYENNE GTS'
+  const rawHeroImage = carsHero?.image
+  const isCustomHeroBanner = Boolean(rawHeroImage && !rawHeroImage.includes('cayenne-gts.png'))
+  const heroImage = isCustomHeroBanner ? rawHeroImage! : asset('/images/banners/hero-2027.png')
+  const heroTag = carsHero?.tag?.trim() || ''
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
 
   useEffect(() => {
@@ -173,7 +175,7 @@ export default function Cars() {
     <>
       {/* Showroom hero */}
       <section className="bg-ink">
-        <div className="container-x grid gap-8 py-6 lg:grid-cols-[1fr_570px] lg:gap-24">
+        <div className="container-x grid items-center gap-6 py-6 lg:grid-cols-[1fr_560px] lg:gap-12">
           <div className="flex flex-col pt-1">
             <p className="text-small text-silver">
               <Link to="/" className="hover:text-white">
@@ -187,16 +189,21 @@ export default function Cars() {
             <p className="mt-3 whitespace-pre-line text-lead text-silver">{heroIntro}</p>
             <p className="mt-auto pt-6 whitespace-pre text-small text-gold">{heroBrandLine}</p>
           </div>
-          <div className="relative hidden h-[232px] overflow-hidden rounded-lg bg-sand lg:block" dir="ltr">
+          <Link
+            to="/offers"
+            className="group relative block aspect-[16/9] w-full overflow-hidden rounded-2xl border border-gold/30 bg-ink-2 shadow-xl transition hover:border-gold"
+          >
             <img
               src={heroImage}
               alt={heroTitle}
-              className="absolute inset-x-[18px] top-3 mx-auto h-[208px] object-contain"
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
             />
-            <p className="absolute bottom-[7px] left-[22px] text-tiny font-medium text-bronze">
-              {heroTag}
-            </p>
-          </div>
+            {isCustomHeroBanner && heroTag && (
+              <p className="absolute bottom-2.5 start-3 rounded-md bg-ink/75 px-2.5 py-1 text-tiny font-medium text-gold backdrop-blur-xs">
+                {heroTag}
+              </p>
+            )}
+          </Link>
         </div>
       </section>
 
