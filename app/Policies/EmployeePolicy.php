@@ -10,26 +10,30 @@ class EmployeePolicy
 {
     public function viewAny(Employee $employee): bool
     {
-        return $employee->isAdmin() || $employee->checkPermissionTo('manage-employees', 'employee');
+        return $this->canManage($employee);
     }
 
     public function view(Employee $employee, Employee $target): bool
     {
-        return $employee->isAdmin()
-            || $employee->id === $target->id
-            || $employee->checkPermissionTo('manage-employees', 'employee');
+        if ($employee->id === $target->id) {
+            return true;
+        }
+
+        return $this->canManage($employee) && ($employee->isAdmin() || ! $target->isAdmin());
     }
 
     public function create(Employee $employee): bool
     {
-        return $employee->isAdmin() || $employee->checkPermissionTo('manage-employees', 'employee');
+        return $this->canManage($employee);
     }
 
     public function update(Employee $employee, Employee $target): bool
     {
-        return $employee->isAdmin()
-            || $employee->id === $target->id
-            || $employee->checkPermissionTo('manage-employees', 'employee');
+        if ($employee->id === $target->id) {
+            return true;
+        }
+
+        return $this->canManage($employee) && ($employee->isAdmin() || ! $target->isAdmin());
     }
 
     public function delete(Employee $employee, Employee $target): bool
@@ -38,6 +42,11 @@ class EmployeePolicy
             return false;
         }
 
+        return $this->canManage($employee) && ($employee->isAdmin() || ! $target->isAdmin());
+    }
+
+    private function canManage(Employee $employee): bool
+    {
         return $employee->isAdmin() || $employee->checkPermissionTo('manage-employees', 'employee');
     }
 }

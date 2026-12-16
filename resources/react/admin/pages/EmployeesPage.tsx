@@ -148,11 +148,18 @@ export const EmployeesPage: React.FC = () => {
         setSaving(true);
         setFormError(null);
         try {
+            if (form.selectedRoles.length === 0) {
+                setFormError(t('employees.role_required', { defaultValue: 'يرجى اختيار دور واحد على الأقل للموظف' }));
+                setSaving(false);
+                return;
+            }
+
             const payload: Record<string, any> = {
                 name: form.name,
                 email: form.email,
                 phone: form.phone || null,
                 is_active: form.is_active,
+                role: form.selectedRoles[0],
                 roles: form.selectedRoles,
             };
             if (form.password) {
@@ -163,7 +170,7 @@ export const EmployeesPage: React.FC = () => {
                 await apiClient.put(`/api/v1/employees/${editingEmployee.id}`, payload);
             } else {
                 if (!form.password) {
-                    setFormError('كلمة المرور مطلوبة للموظف الجديد');
+                    setFormError(t('employees.password_required', { defaultValue: 'كلمة المرور مطلوبة للموظف الجديد' }));
                     setSaving(false);
                     return;
                 }
@@ -173,7 +180,15 @@ export const EmployeesPage: React.FC = () => {
             setIsModalOpen(false);
             fetchEmployees(page);
         } catch (err: any) {
-            setFormError(err.message || 'حدث خطأ أثناء حفظ بيانات الموظف');
+            const responseData = err?.response?.data;
+            const fieldErrors = responseData?.errors
+                ? Object.values(responseData.errors).flat().filter(Boolean)
+                : [];
+            const detailedMessage =
+                fieldErrors.length > 0
+                    ? fieldErrors.join(' — ')
+                    : responseData?.message || err.message || 'حدث خطأ أثناء حفظ بيانات الموظف';
+            setFormError(detailedMessage);
         } finally {
             setSaving(false);
         }

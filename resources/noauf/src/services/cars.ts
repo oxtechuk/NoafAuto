@@ -121,3 +121,22 @@ export async function getCarFilterOptions(): Promise<{ brands: string[]; models:
     years: [...new Set(cars.map((c) => c.year))].sort((a, b) => b - a),
   })
 }
+
+export async function getCarsHero() {
+  if (USE_MOCK) return null
+  return (await loadMeta()).hero ?? null
+}
+
+/** GET /cars/search?q= — quick autocomplete suggestions (up to 8 cars). */
+export async function searchCarSuggestions(query: string): Promise<Car[]> {
+  const q = query.trim()
+  if (q.length < 1) return []
+  if (!USE_MOCK) {
+    return (await cached(`cars:search:${q.toLowerCase()}`, () => SitekitApi.searchCars(q), 30_000)).map(fromSitekit)
+  }
+  const lower = q.toLowerCase()
+  return cars
+    .map(toCar)
+    .filter((c) => `${c.brand} ${c.model} ${c.year}`.toLowerCase().includes(lower))
+    .slice(0, 8)
+}

@@ -72,7 +72,10 @@ final class CarApiService
             ->where(function ($q) use ($query) {
                 $q->where('name->ar', 'LIKE', "%{$query}%")
                     ->orWhere('name->en', 'LIKE', "%{$query}%")
-                    ->orWhereHas('brand', fn ($bq) => $bq->where('name', 'LIKE', "%{$query}%"))
+                    ->orWhereHas('brand', function ($bq) use ($query) {
+                        $bq->where('name->ar', 'LIKE', "%{$query}%")
+                            ->orWhere('name->en', 'LIKE', "%{$query}%");
+                    })
                     ->orWhere('model', 'LIKE', "%{$query}%")
                     ->orWhere('year', 'LIKE', "%{$query}%");
             })

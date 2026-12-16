@@ -189,6 +189,9 @@
     "duration": "Financing term (months)",
     "similarTitle": "Cars similar to your choice",
     "similarHint": "Compare specs and choose what suits you.",
+    "availableColors": "Available colors",
+    "exteriorColors": "Exterior colors",
+    "interiorColors": "Interior colors",
     "notFound": "Car not found."
   },
   "compare": {

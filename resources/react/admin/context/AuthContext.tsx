@@ -110,12 +110,13 @@ export const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children 
 };
 
 export const RequirePermission: React.FC<{
-    permission: string;
+    permission: string | string[];
     children: React.ReactNode;
     fallback?: React.ReactNode;
 }> = ({ permission, children, fallback = null }) => {
     const { can } = useAuth();
-    if (!can(permission)) {
+    const allowed = Array.isArray(permission) ? permission.some((p) => can(p)) : can(permission);
+    if (!allowed) {
         return <>{fallback}</>;
     }
     return <>{children}</>;

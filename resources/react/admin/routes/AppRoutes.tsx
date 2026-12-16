@@ -11,6 +11,16 @@ const RequireAdmin: React.FC<{ children: React.ReactNode }> = ({ children }) => 
     return isAdmin ? <>{children}</> : <Navigate to="/" replace />;
 };
 
+const Guard: React.FC<{ permission: string | string[]; children: React.ReactNode }> = ({ permission, children }) => {
+    const { user, can, hasRole } = useAuth();
+    const isAdmin = user?.role === 'admin' || hasRole('admin');
+    const allowed = isAdmin || (Array.isArray(permission) ? permission.some((p) => can(p)) : can(permission));
+    if (!allowed) {
+        return <Navigate to="/" replace />;
+    }
+    return <Suspense fallback={<PageFallback />}>{children}</Suspense>;
+};
+
 // Generic page skeleton (title, stat cards, table) for lazy loaded routes
 const PageFallback: React.FC = () => (
     <div aria-busy="true" className="space-y-6 p-2">
@@ -101,97 +111,97 @@ export const AppRoutes: React.FC = () => {
                 <Route
                     path="cars"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-cars">
                             <CarsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="cars/create"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-cars">
                             <CarFormPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="cars/:id/edit"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-cars">
                             <CarFormPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="catalog/brands"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-brands">
                             <BrandsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="catalog/models"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-cars">
                             <CarModelsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="catalog/brand-types"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-brand-types">
                             <BrandTypesPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="catalog/categories"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-car-categories">
                             <CarCategoriesPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="catalog/types"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-car-types">
                             <CarTypesPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="catalog/specs"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-specifications">
                             <SpecsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="catalog/features"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-features">
                             <FeaturesPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="catalog/safety"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-safety-features">
                             <SafetyFeaturesPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="catalog/offers"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-offers">
                             <OffersManagerPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
 
@@ -199,33 +209,33 @@ export const AppRoutes: React.FC = () => {
                 <Route
                     path="leads"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-leads">
                             <LeadsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="leads/calculator"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-calculator-leads">
                             <CalculatorLeadsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="leads/sources"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-contact-sources">
                             <ContactSourcesPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="leads/newsletter"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-newsletter">
                             <NewsletterSubscribersPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
 
@@ -233,65 +243,65 @@ export const AppRoutes: React.FC = () => {
                 <Route
                     path="bookings"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-bookings">
                             <BookingsPage group="active" />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="sales/bookings"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-bookings">
                             <BookingsPage group="active" />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="sales/bookings/active"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-bookings">
                             <BookingsPage group="active" />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="sales/bookings/pending"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-bookings">
                             <BookingsPage group="pending" />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="sales/bookings/delivered"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-bookings">
                             <BookingsPage group="delivered" />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="sales/bookings/closed"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-bookings">
                             <BookingsPage group="closed" />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="sales/tracking"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-tracking">
                             <KanbanTrackingPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="sales/calculator"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-calculator-settings">
                             <CalculatorSettingsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
 
@@ -299,25 +309,25 @@ export const AppRoutes: React.FC = () => {
                 <Route
                     path="tasks"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-tasks">
                             <TasksPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="employees"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-employees">
                             <EmployeesPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="roles"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-roles">
                             <RolesPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
 
@@ -325,17 +335,17 @@ export const AppRoutes: React.FC = () => {
                 <Route
                     path="reports"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-reports">
                             <ReportsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="reports/:section"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-reports">
                             <ReportsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
 
@@ -343,129 +353,129 @@ export const AppRoutes: React.FC = () => {
                 <Route
                     path="content/privacy-policy"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission={['manage-settings', 'manage-designs', 'manage-home-sections']}>
                             <LegalPagesManager defaultTab="privacy" />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/terms-conditions"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission={['manage-settings', 'manage-designs', 'manage-home-sections']}>
                             <LegalPagesManager defaultTab="terms" />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/legal-pages"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission={['manage-settings', 'manage-designs', 'manage-home-sections']}>
                             <LegalPagesManager />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/blog"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-blog">
                             <BlogPostsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/blog-categories"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-blog">
                             <BlogCategoriesPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/partners"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-partners">
                             <PartnersPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/testimonials"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-testimonials">
                             <TestimonialsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/faqs"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-faqs">
                             <FaqsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/hero-slides"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-hero-slides">
                             <HeroSlidesPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/designs"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-designs">
                             <SettingsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/promo-cards"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-promo-cards">
                             <SettingsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/promo-banners"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-promo-banners">
                             <SettingsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/finance-steps"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-finance-steps">
                             <SettingsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/budget-ranges"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-budget-ranges">
                             <SettingsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/home-sections"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-home-sections">
                             <SettingsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
                     path="content/translations"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-translations">
                             <SettingsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
 
@@ -507,9 +517,9 @@ export const AppRoutes: React.FC = () => {
                 <Route
                     path="ai-assistant"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-module-ai-assistant">
                             <AiAssistantPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
                 <Route
@@ -525,9 +535,9 @@ export const AppRoutes: React.FC = () => {
                 <Route
                     path="whatsapp/conversations"
                     element={
-                        <Suspense fallback={<PageFallback />}>
+                        <Guard permission="manage-module-whatsapp">
                             <WhatsAppConversationsPage />
-                        </Suspense>
+                        </Guard>
                     }
                 />
 

@@ -11,12 +11,15 @@ class RolePolicy
 {
     public function viewAny(Employee $employee): bool
     {
-        return $employee->isAdmin() || $employee->checkPermissionTo('manage-roles', 'employee');
+        return $employee->isAdmin()
+            || $employee->checkPermissionTo('manage-roles', 'employee')
+            || $employee->checkPermissionTo('manage-employees', 'employee');
     }
 
     public function view(Employee $employee, Role $role): bool
     {
-        return $this->viewAny($employee);
+        return ($employee->isAdmin() || $employee->checkPermissionTo('manage-roles', 'employee'))
+            && ($employee->isAdmin() || $role->name !== 'admin');
     }
 
     public function create(Employee $employee): bool
@@ -26,7 +29,8 @@ class RolePolicy
 
     public function update(Employee $employee, Role $role): bool
     {
-        return $employee->isAdmin() || $employee->checkPermissionTo('manage-roles', 'employee');
+        return ($employee->isAdmin() || $employee->checkPermissionTo('manage-roles', 'employee'))
+            && ($employee->isAdmin() || $role->name !== 'admin');
     }
 
     public function delete(Employee $employee, Role $role): bool

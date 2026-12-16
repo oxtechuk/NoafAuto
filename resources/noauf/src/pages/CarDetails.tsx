@@ -61,15 +61,21 @@ export default function CarDetails() {
   const { data: similar } = useApi(() => getSimilarCars(id), [id])
   const [months, setMonths] = useState(60)
   const [active, setActive] = useState(0)
+  const [selectedExterior, setSelectedExterior] = useState<string | null>(null)
+  const [selectedInterior, setSelectedInterior] = useState<string | null>(null)
   const [isPaused, setIsPaused] = useState(false)
   const [touchStartX, setTouchStartX] = useState<number | null>(null)
   const [touchEndX, setTouchEndX] = useState<number | null>(null)
 
-  const slides = (car?.gallery && car.gallery.length > 0) ? car.gallery : (car?.image ? [car.image] : [])
+  const exteriorColorImages = (car?.colors ?? []).map((c) => c.image).filter((img): img is string => Boolean(img))
+  const baseSlides = (car?.gallery && car.gallery.length > 0) ? car.gallery : (car?.image ? [car.image] : [])
+  const slides = Array.from(new Set([...baseSlides, ...exteriorColorImages]))
 
-  // Reset active slide when switching cars
+  // Reset active slide and color selection when switching cars
   useEffect(() => {
     setActive(0)
+    setSelectedExterior(null)
+    setSelectedInterior(null)
   }, [id])
 
   // Auto-play car gallery with smooth transition every 3.5s
@@ -137,7 +143,7 @@ export default function CarDetails() {
     navigate('/compare')
   }
   const financeUrl = `/finance/calculator?car=${encodeURIComponent(car.id)}`
-  const requestCarUrl = `/request-car?car=${encodeURIComponent(car.id)}`
+  const requestCarUrl = `/request-car?car=${encodeURIComponent(car.id)}${selectedExterior ? `&color=${encodeURIComponent(selectedExterior)}` : ''}`
 
   return (
     <>
@@ -323,6 +329,83 @@ export default function CarDetails() {
           </div>
         </div>
       </section>
+
+      {/* Exterior & Interior Colors */}
+      {((car.colors && car.colors.length > 0) || (car.interiorColors && car.interiorColors.length > 0)) && (
+        <section className="bg-cream">
+          <div className="container-x">
+            <div className="border-b border-line py-6">
+              <div className={`grid gap-4 ${car.colors?.length && car.interiorColors?.length ? 'md:grid-cols-2' : 'grid-cols-1'}`}>
+                {car.colors && car.colors.length > 0 && (
+                  <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
+                    <p className="text-small font-bold text-ink">{t('car.exteriorColors')}</p>
+                    <div className="mt-3 flex flex-wrap gap-2.5">
+                      {car.colors.map((c, idx) => {
+                        const label = c.name || c.hex
+                        const isSelected = selectedExterior === label
+                        return (
+                          <button
+                            key={`${label}-${idx}`}
+                            type="button"
+                            onClick={() => {
+                              setSelectedExterior(isSelected ? null : label)
+                              if (c.image) {
+                                const imgIndex = slides.indexOf(c.image)
+                                if (imgIndex >= 0) setActive(imgIndex)
+                              }
+                            }}
+                            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-small font-medium transition ${
+                              isSelected
+                                ? 'border-gold bg-sand/70 text-ink ring-1 ring-gold'
+                                : 'border-line bg-cream text-ink hover:border-gold/70'
+                            }`}
+                          >
+                            <span
+                              className="size-4 shrink-0 rounded-full border border-black/15 shadow-xs"
+                              style={{ backgroundColor: c.hex }}
+                            />
+                            <span>{label}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {car.interiorColors && car.interiorColors.length > 0 && (
+                  <div className="rounded-xl border border-line bg-white p-4 sm:p-5">
+                    <p className="text-small font-bold text-ink">{t('car.interiorColors')}</p>
+                    <div className="mt-3 flex flex-wrap gap-2.5">
+                      {car.interiorColors.map((c, idx) => {
+                        const label = c.name || c.hex
+                        const isSelected = selectedInterior === label
+                        return (
+                          <button
+                            key={`${label}-${idx}`}
+                            type="button"
+                            onClick={() => setSelectedInterior(isSelected ? null : label)}
+                            className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-small font-medium transition ${
+                              isSelected
+                                ? 'border-gold bg-sand/70 text-ink ring-1 ring-gold'
+                                : 'border-line bg-cream text-ink hover:border-gold/70'
+                            }`}
+                          >
+                            <span
+                              className="size-4 shrink-0 rounded-full border border-black/15 shadow-xs"
+                              style={{ backgroundColor: c.hex }}
+                            />
+                            <span>{label}</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Overview */}
       <section className="bg-cream py-8 sm:py-12">

@@ -30,16 +30,39 @@ export async function sendContact(payload: ContactPayload): Promise<Ok> {
 }
 
 /**
- * Step 1 of the calculator. Sitekit needs the car + income to create a lead, so the
- * contact details are only kept here and sent with the final request.
+ * Captures calculator leads as they proceed through the calculator without creating a booking.
  */
 export async function saveFinanceLead(payload: FinanceLeadPayload): Promise<Ok> {
-  if (!USE_MOCK) return { id: `draft:${payload.phone}` }
+  if (!USE_MOCK) {
+    if (!payload.carId) return { id: `draft:${payload.phone}` }
+    try {
+      const carId = carIdFromSlug(payload.carId) ?? (await resolveCarRefId(payload.carId))
+      if (!carId) return { id: `draft:${payload.phone}` }
+
+      return okFrom(
+        await SitekitApi.calculatorLead({
+          car_ids: [carId],
+          name: payload.name,
+          phone: payload.phone,
+          city: payload.city,
+          salary: payload.salary ?? 0,
+          monthly_obligations: payload.obligations ?? 0,
+          down_payment: payload.downPayment ?? 0,
+          period_months: payload.months ? toPeriodMonths(payload.months) : 60,
+          monthly_installment: payload.monthlyInstallment,
+          preferred_color: payload.color,
+          is_submitted: false,
+        })
+      )
+    } catch {
+      return { id: `draft:${payload.phone}` }
+    }
+  }
   console.info('[mock] POST /finance/leads', payload)
   return mock({ id: crypto.randomUUID() }, 500)
 }
 
-/** Final finance request → Sitekit calculator lead (appears in CRM "calculator leads"). */
+/** Final finance calculation → Sitekit calculator lead (appears ONLY in admin "calculator leads"). */
 export async function submitFinanceRequest(payload: FinanceRequestPayload & { leadId?: string }): Promise<Ok> {
   if (!USE_MOCK) {
     const carId = carIdFromSlug(payload.carId) ?? (await resolveCarRefId(payload.carId))
@@ -55,6 +78,7 @@ export async function submitFinanceRequest(payload: FinanceRequestPayload & { le
         monthly_obligations: payload.obligations,
         down_payment: payload.downPayment,
         period_months: toPeriodMonths(payload.months),
+        monthly_installment: payload.monthlyInstallment,
         preferred_color: payload.color,
         is_submitted: true,
       })

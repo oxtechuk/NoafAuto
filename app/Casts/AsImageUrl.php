@@ -24,7 +24,7 @@ final class AsImageUrl implements CastsAttributes
         }
 
         $cleanPath = ltrim($value, '/');
-        if (str_starts_with($cleanPath, 'images/') || str_starts_with($cleanPath, 'assets/')) {
+        if (str_starts_with($cleanPath, 'images/') || str_starts_with($cleanPath, 'assets/') || str_starts_with($cleanPath, 'storefront/')) {
             return asset($cleanPath);
         }
 

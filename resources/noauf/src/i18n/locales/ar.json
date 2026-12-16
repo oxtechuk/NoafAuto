@@ -189,6 +189,9 @@
     "duration": "مدة التمويل بالأشهر",
     "similarTitle": "سيارات مشابهة لاختيارك",
     "similarHint": "قارن المواصفات واختر ما يناسبك.",
+    "availableColors": "الألوان المتوفرة",
+    "exteriorColors": "الألوان الخارجية",
+    "interiorColors": "الألوان الداخلية",
     "notFound": "السيارة غير موجودة."
   },
   "compare": {

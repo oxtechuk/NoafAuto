@@ -1,16 +1,17 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { asset } from '@/lib/asset'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { CarCategory, CarFilters, FuelType } from '@/types'
+import type { Car, CarCategory, CarFilters, FuelType } from '@/types'
 import Button from '@/components/ui/Button'
 import Icon from '@/components/ui/Icon'
 import CarCard from '@/components/CarCard'
 import Pagination from '@/components/Pagination'
 import CtaBox from '@/components/CtaBox'
 import { CarGridSkeleton } from '@/components/skeletons/PageSkeletons'
+import { sar } from '@/lib/format'
 import { useApi } from '@/hooks/useApi'
-import { getCarFilterOptions, getCars } from '@/services/cars'
+import { getCarFilterOptions, getCars, getCarsHero, searchCarSuggestions } from '@/services/cars'
 
 const CATEGORIES = ['all', 'suv', 'sedan', 'sport', 'luxury', 'electric'] as const
 
@@ -51,11 +52,95 @@ function useFilters() {
 }
 
 export default function Cars() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const isAr = i18n.language.startsWith('ar')
+  const navigate = useNavigate()
   const { filters, update, key } = useFilters()
   const { data, loading } = useApi(() => getCars(filters), [key])
+  const { data: carsHero } = useApi(getCarsHero, [])
+  const { data: filterOptions } = useApi(getCarFilterOptions, [])
   const [search, setSearch] = useState(filters.search ?? '')
+  const [suggestOpen, setSuggestOpen] = useState(false)
+  const [suggestions, setSuggestions] = useState<Car[]>([])
+  const [suggestLoading, setSuggestLoading] = useState(false)
+  const [activeIdx, setActiveIdx] = useState(-1)
+  const searchBoxRef = useRef<HTMLDivElement>(null)
+
+  const heroTitle = carsHero?.title?.trim() || t('cars.title')
+  const heroIntro = carsHero?.subtitle?.trim() || t('cars.intro')
+  const heroBrandLine = carsHero?.brand_line?.trim() || t('cars.brandLine')
+  const heroImage = carsHero?.image || asset('/images/cars/cayenne-gts.png')
+  const heroTag = carsHero?.tag?.trim() || 'PORSCHE\u00a0 / \u00a0CAYENNE GTS'
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
+
+  useEffect(() => {
+    setSearch(filters.search ?? '')
+  }, [filters.search])
+
+  const trimmedSearch = search.trim()
+  const matchingBrands =
+    trimmedSearch.length >= 1
+      ? (filterOptions?.brands ?? [])
+          .filter((b) => b.toLowerCase().includes(trimmedSearch.toLowerCase()))
+          .slice(0, 4)
+      : []
+
+  const suggestItems: Array<{ kind: 'brand'; brand: string } | { kind: 'car'; car: Car }> = [
+    ...matchingBrands.map((brand) => ({ kind: 'brand' as const, brand })),
+    ...suggestions.map((car) => ({ kind: 'car' as const, car })),
+  ]
+
+  useEffect(() => {
+    if (!trimmedSearch || !suggestOpen) {
+      if (!trimmedSearch) setSuggestions([])
+      setSuggestLoading(false)
+      return
+    }
+    let cancelled = false
+    setSuggestLoading(true)
+    const timer = window.setTimeout(() => {
+      searchCarSuggestions(trimmedSearch)
+        .then((res) => {
+          if (!cancelled) {
+            setSuggestions(res.slice(0, 8))
+            setActiveIdx(-1)
+          }
+        })
+        .catch(() => {
+          if (!cancelled) setSuggestions([])
+        })
+        .finally(() => {
+          if (!cancelled) setSuggestLoading(false)
+        })
+    }, 220)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [trimmedSearch, suggestOpen])
+
+  useEffect(() => {
+    const onDocMouseDown = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setSuggestOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onDocMouseDown)
+    return () => document.removeEventListener('mousedown', onDocMouseDown)
+  }, [])
+
+  const selectBrandSuggestion = (brand: string) => {
+    setSearch('')
+    setSuggestOpen(false)
+    setActiveIdx(-1)
+    update({ brand, search: undefined })
+  }
+
+  const selectCarSuggestion = (car: Car) => {
+    setSuggestOpen(false)
+    setActiveIdx(-1)
+    navigate(`/cars/${car.id}`)
+  }
 
   // Count active applied filters (excluding category and page)
   const activeCount = [
@@ -97,19 +182,19 @@ export default function Cars() {
               &nbsp;&nbsp; / &nbsp;&nbsp;{t('cars.breadcrumb')}
             </p>
             <h1 className="mt-6 text-[36px] font-extrabold leading-[48px] text-white md:text-h1 md:leading-[56px]">
-              {t('cars.title')}
+              {heroTitle}
             </h1>
-            <p className="mt-3 whitespace-pre-line text-lead text-silver">{t('cars.intro')}</p>
-            <p className="mt-auto pt-6 whitespace-pre text-small text-gold">{t('cars.brandLine')}</p>
+            <p className="mt-3 whitespace-pre-line text-lead text-silver">{heroIntro}</p>
+            <p className="mt-auto pt-6 whitespace-pre text-small text-gold">{heroBrandLine}</p>
           </div>
           <div className="relative hidden h-[232px] overflow-hidden rounded-lg bg-sand lg:block" dir="ltr">
             <img
-              src={asset('/images/cars/cayenne-gts.png')}
-              alt=""
+              src={heroImage}
+              alt={heroTitle}
               className="absolute inset-x-[18px] top-3 mx-auto h-[208px] object-contain"
             />
             <p className="absolute bottom-[7px] left-[22px] text-tiny font-medium text-bronze">
-              PORSCHE&nbsp; / &nbsp;CAYENNE GTS
+              {heroTag}
             </p>
           </div>
         </div>
@@ -121,19 +206,183 @@ export default function Cars() {
           <form
             onSubmit={(e) => {
               e.preventDefault()
-              update({ search })
+              setSuggestOpen(false)
+              update({ search: trimmedSearch || undefined })
             }}
             className="flex flex-col gap-3 pt-6 md:flex-row md:gap-6"
           >
-            <label className="flex h-[52px] flex-1 items-center gap-2 rounded-lg bg-cream px-[22px]">
-              <Icon name="search" size={20} className="text-ink" />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={t('cars.searchPlaceholder')}
-                className="h-full flex-1 bg-transparent text-small outline-none placeholder:text-muted"
-              />
-            </label>
+            <div ref={searchBoxRef} className="relative flex-1">
+              <label className="flex h-[52px] w-full items-center gap-2 rounded-lg bg-cream px-[22px] ring-1 ring-transparent focus-within:ring-gold">
+                <Icon name="search" size={20} className="shrink-0 text-ink" />
+                <input
+                  value={search}
+                  onFocus={() => {
+                    if (trimmedSearch.length >= 1) setSuggestOpen(true)
+                  }}
+                  onChange={(e) => {
+                    const next = e.target.value
+                    setSearch(next)
+                    setActiveIdx(-1)
+                    setSuggestOpen(next.trim().length >= 1)
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown' && suggestItems.length > 0) {
+                      e.preventDefault()
+                      setSuggestOpen(true)
+                      setActiveIdx((i) => (i + 1) % suggestItems.length)
+                    } else if (e.key === 'ArrowUp' && suggestItems.length > 0) {
+                      e.preventDefault()
+                      setSuggestOpen(true)
+                      setActiveIdx((i) => (i <= 0 ? suggestItems.length - 1 : i - 1))
+                    } else if (e.key === 'Escape') {
+                      setSuggestOpen(false)
+                      setActiveIdx(-1)
+                    } else if (e.key === 'Enter' && suggestOpen && activeIdx >= 0 && suggestItems[activeIdx]) {
+                      e.preventDefault()
+                      const picked = suggestItems[activeIdx]
+                      if (picked.kind === 'brand') selectBrandSuggestion(picked.brand)
+                      else selectCarSuggestion(picked.car)
+                    }
+                  }}
+                  placeholder={t('cars.searchPlaceholder')}
+                  autoComplete="off"
+                  role="combobox"
+                  aria-expanded={suggestOpen && trimmedSearch.length >= 1}
+                  aria-autocomplete="list"
+                  className="h-full flex-1 bg-transparent text-small outline-none placeholder:text-muted"
+                />
+                {search.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearch('')
+                      setSuggestions([])
+                      setSuggestOpen(false)
+                      setActiveIdx(-1)
+                      if (filters.search) update({ search: undefined })
+                    }}
+                    aria-label={isAr ? 'مسح البحث' : 'Clear search'}
+                    className="flex size-6 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-sand hover:text-ink"
+                  >
+                    <Icon name="close" size={14} />
+                  </button>
+                )}
+              </label>
+
+              {suggestOpen && trimmedSearch.length >= 1 && (
+                <div
+                  role="listbox"
+                  className="absolute inset-x-0 top-[calc(100%+6px)] z-40 max-h-[400px] overflow-y-auto rounded-xl border border-line bg-white shadow-xl"
+                >
+                  {matchingBrands.length > 0 && (
+                    <div className="border-b border-line p-2">
+                      <p className="px-2.5 py-1 text-tiny font-bold text-muted">
+                        {isAr ? 'العلامات التجارية' : 'Brands'}
+                      </p>
+                      <div className="mt-1 flex flex-wrap gap-1.5 px-2 pb-1">
+                        {matchingBrands.map((brand, bIdx) => {
+                          const selected = activeIdx === bIdx
+                          return (
+                            <button
+                              key={brand}
+                              type="button"
+                              role="option"
+                              aria-selected={selected}
+                              onMouseDown={(e) => {
+                                e.preventDefault()
+                                selectBrandSuggestion(brand)
+                              }}
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                                selected
+                                  ? 'border-ink bg-ink text-white'
+                                  : 'border-line bg-cream text-ink hover:border-gold hover:bg-gold/15'
+                              }`}
+                            >
+                              <Icon name="tag" size={12} />
+                              <span>{brand}</span>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="p-2">
+                    <div className="flex items-center justify-between px-2.5 py-1">
+                      <p className="text-tiny font-bold text-muted">
+                        {isAr ? 'السيارات المطابقة' : 'Matching Cars'}
+                      </p>
+                      {suggestLoading && (
+                        <span className="text-tiny text-muted">{isAr ? 'جاري البحث...' : 'Searching...'}</span>
+                      )}
+                    </div>
+
+                    {!suggestLoading && suggestions.length === 0 && matchingBrands.length === 0 ? (
+                      <div className="px-3 py-4 text-center text-small text-muted">
+                        {isAr ? `لا توجد نتائج لـ "${trimmedSearch}"` : `No results for "${trimmedSearch}"`}
+                      </div>
+                    ) : (
+                      <div className="mt-1 space-y-1">
+                        {suggestions.map((car, cIdx) => {
+                          const flatIdx = matchingBrands.length + cIdx
+                          const selected = activeIdx === flatIdx
+                          return (
+                            <button
+                              key={car.id}
+                              type="button"
+                              role="option"
+                              aria-selected={selected}
+                              onMouseDown={(e) => {
+                                e.preventDefault()
+                                selectCarSuggestion(car)
+                              }}
+                              className={`flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-start transition ${
+                                selected ? 'bg-cream ring-1 ring-gold' : 'hover:bg-cream'
+                              }`}
+                            >
+                              <img
+                                src={car.image}
+                                alt={`${car.brand} ${car.model}`}
+                                className="h-11 w-16 shrink-0 rounded-md bg-sand object-cover"
+                              />
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-small font-bold text-ink">
+                                  {car.brand} {car.model}
+                                </p>
+                                <p className="truncate text-tiny text-muted">
+                                  {car.year}
+                                  {car.categoryLabel ? ` · ${car.categoryLabel}` : ''}
+                                </p>
+                              </div>
+                              <div className="shrink-0 text-end">
+                                <p className="text-small font-extrabold text-ink">{sar(car.cashPrice)}</p>
+                              </div>
+                            </button>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {suggestions.length > 0 && (
+                    <button
+                      type="button"
+                      onMouseDown={(e) => {
+                        e.preventDefault()
+                        setSuggestOpen(false)
+                        update({ search: trimmedSearch })
+                      }}
+                      className="flex w-full items-center justify-center gap-2 border-t border-line bg-cream/60 px-4 py-2.5 text-xs font-bold text-ink transition hover:bg-cream"
+                    >
+                      <Icon name="search" size={14} />
+                      <span>
+                        {isAr ? `عرض جميع نتائج "${trimmedSearch}"` : `View all results for "${trimmedSearch}"`}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
             <Button type="submit" variant="dark" className="h-12 md:mt-0.5 md:w-[288px]">
               {t('cars.searchBtn')}
             </Button>

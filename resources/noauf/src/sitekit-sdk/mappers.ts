@@ -67,6 +67,18 @@ export function toCar(c: SkCar | SkCarDetail): Car {
   const detail = c as Partial<SkCarDetail>
   const gallery = [...(detail.exterior_images ?? []), ...(detail.interior_images ?? [])]
 
+  const mapColorList = (list?: { hex?: string; name?: string; image?: string | null }[] | null) =>
+    (Array.isArray(list) ? list : [])
+      .filter((item) => item && (item.name || item.hex))
+      .map((item) => ({
+        name: String(item.name ?? ''),
+        hex: String(item.hex ?? '#111827'),
+        image: item.image ?? null,
+      }))
+
+  const colors = mapColorList(c.colors)
+  const interiorColors = mapColorList(c.interior_colors)
+
   return {
     id,
     refId: c.id,
@@ -94,6 +106,8 @@ export function toCar(c: SkCar | SkCarDetail): Car {
       : detail.features
         ? detail.features.split(/[،,\n]+/).map((f) => f.trim()).filter(Boolean)
         : undefined,
+    colors: colors.length ? colors : undefined,
+    interiorColors: interiorColors.length ? interiorColors : undefined,
   }
 }
 

@@ -10,13 +10,22 @@ export interface ColorVariant {
     imageFile?: File | null;
 }
 
+export interface ColorPreset {
+    name: string;
+    nameEn: string;
+    hex: string;
+}
+
 export interface ColorVariantsBuilderProps {
     colors: ColorVariant[];
     onChange: (colors: ColorVariant[]) => void;
+    title?: string;
+    description?: string;
+    presets?: ColorPreset[];
     className?: string;
 }
 
-const QUICK_COLORS: Array<{ name: string; nameEn: string; hex: string }> = [
+export const EXTERIOR_QUICK_COLORS: ColorPreset[] = [
     { name: 'أبيض لؤلؤي', nameEn: 'Pearl White', hex: '#F8FAFC' },
     { name: 'أسود', nameEn: 'Black', hex: '#111827' },
     { name: 'فضي', nameEn: 'Silver', hex: '#94A3B8' },
@@ -26,9 +35,22 @@ const QUICK_COLORS: Array<{ name: string; nameEn: string; hex: string }> = [
     { name: 'بني / برونزي', nameEn: 'Brown / Bronze', hex: '#78350F' },
 ];
 
+export const INTERIOR_QUICK_COLORS: ColorPreset[] = [
+    { name: 'أسود', nameEn: 'Black', hex: '#111827' },
+    { name: 'بيج', nameEn: 'Beige', hex: '#D6C29F' },
+    { name: 'جملي', nameEn: 'Tan / Cognac', hex: '#A15C2B' },
+    { name: 'بني', nameEn: 'Brown', hex: '#5C3A21' },
+    { name: 'عنابي / أحمر', nameEn: 'Burgundy / Red', hex: '#7F1D1D' },
+    { name: 'عاجي / أبيض', nameEn: 'Ivory / White', hex: '#F5F5F0' },
+    { name: 'رمادي', nameEn: 'Gray', hex: '#64748B' },
+];
+
 export const ColorVariantsBuilder: React.FC<ColorVariantsBuilderProps> = ({
     colors,
     onChange,
+    title,
+    description,
+    presets = EXTERIOR_QUICK_COLORS,
     className = '',
 }) => {
     const { t, i18n } = useTranslation('admin');
@@ -75,10 +97,10 @@ export const ColorVariantsBuilder: React.FC<ColorVariantsBuilderProps> = ({
                 <div>
                     <h4 className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                         <Palette className="h-4 w-4 text-[var(--tenant-primary)]" />
-                        {t('shared.colors_title')}
+                        {title ?? t('shared.colors_title')}
                     </h4>
                     <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-                        {t('shared.colors_desc')}
+                        {description ?? t('shared.colors_desc')}
                     </p>
                 </div>
                 <Button
@@ -94,7 +116,7 @@ export const ColorVariantsBuilder: React.FC<ColorVariantsBuilderProps> = ({
             {/* Quick preset color chips */}
             <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[11px] text-[var(--text-muted)] me-1">{t('shared.quick_add_colors')}</span>
-                {QUICK_COLORS.map((preset) => {
+                {presets.map((preset) => {
                     const label = isEn ? preset.nameEn : preset.name;
                     const exists = colors.some((c) => c.name === label || c.hex === preset.hex);
                     return (

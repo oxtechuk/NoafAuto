@@ -40,11 +40,26 @@ export const CalculatorLeadsPage: React.FC = () => {
                     title: t('clients.calc_details'),
                     render: (val) => {
                         if (!val || typeof val !== 'object') return '-';
+                        const durationMonths = val.period_months ?? val.months;
                         return (
                             <div className="text-[11px] space-y-0.5">
-                                {val.salary && <div>{t('clients.salary')}: {val.salary} {t('common.sar')}</div>}
-                                {val.down_payment && <div>{t('clients.down_payment')}: {val.down_payment} {t('common.sar')}</div>}
-                                {val.months && <div>{t('clients.months')}: {val.months} {t('clients.month_unit')}</div>}
+                                {val.city && <div>{t('clients.city', { defaultValue: 'المدينة' })}: {val.city}</div>}
+                                {val.salary !== undefined && val.salary !== null && (
+                                    <div>{t('clients.salary')}: {val.salary} {t('common.sar')}</div>
+                                )}
+                                {val.monthly_obligations !== undefined && val.monthly_obligations !== null && Number(val.monthly_obligations) > 0 && (
+                                    <div>{t('clients.obligations', { defaultValue: 'الالتزامات' })}: {val.monthly_obligations} {t('common.sar')}</div>
+                                )}
+                                {val.down_payment !== undefined && val.down_payment !== null && (
+                                    <div>{t('clients.down_payment')}: {val.down_payment} {t('common.sar')}</div>
+                                )}
+                                {durationMonths && <div>{t('clients.months')}: {durationMonths} {t('clients.month_unit')}</div>}
+                                {val.monthly_installment && (
+                                    <div className="font-semibold text-[var(--tenant-primary)]">
+                                        {t('clients.monthly_installment', { defaultValue: 'القسط الشهري المقدّر' })}: {val.monthly_installment} {t('common.sar')}
+                                    </div>
+                                )}
+                                {val.preferred_color && <div>{t('clients.preferred_color', { defaultValue: 'اللون' })}: {val.preferred_color}</div>}
                             </div>
                         );
                     },

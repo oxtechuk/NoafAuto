@@ -31,6 +31,7 @@ class CarResource extends JsonResource
             'model' => $this->model,
             'type' => $this->type,
             'colors' => $this->colors,
+            'interior_colors' => $this->interior_colors,
             'specs' => $this->specs,
             'description' => $this->description,
             'features' => $this->features,

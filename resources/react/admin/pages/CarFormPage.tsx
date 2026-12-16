@@ -16,7 +16,7 @@ import { Card } from '../../shared/components/ui/Card';
 import { Button } from '../../shared/components/ui/Button';
 import { Input } from '../../shared/components/ui/Input';
 import { ImageDropzone, type ExistingImage } from '../../shared/components/crm/ImageDropzone';
-import { ColorVariantsBuilder, type ColorVariant } from '../../shared/components/crm/ColorVariantsBuilder';
+import { ColorVariantsBuilder, INTERIOR_QUICK_COLORS, EXTERIOR_QUICK_COLORS, type ColorVariant } from '../../shared/components/crm/ColorVariantsBuilder';
 import { ChecklistSelector } from '../../shared/components/crm/ChecklistSelector';
 import { SearchableSelect } from '../../shared/components/crm/SearchableSelect';
 
@@ -61,6 +61,7 @@ export const CarFormPage: React.FC = () => {
     const [selectedFeatures, setSelectedFeatures] = useState<number[]>([]);
     const [selectedSafety, setSelectedSafety] = useState<number[]>([]);
     const [colors, setColors] = useState<ColorVariant[]>([]);
+    const [interiorColors, setInteriorColors] = useState<ColorVariant[]>([]);
 
     // Uploaded files
     const [thumbnailFile, setThumbnailFile] = useState<File | null>(null);
@@ -123,6 +124,9 @@ export const CarFormPage: React.FC = () => {
 
         if (Array.isArray(carData.colors)) {
             setColors(carData.colors);
+        }
+        if (Array.isArray(carData.interior_colors)) {
+            setInteriorColors(carData.interior_colors);
         }
 
         if (carData.thumbnail) {
@@ -284,12 +288,27 @@ export const CarFormPage: React.FC = () => {
                 formData.append(`safety_features[${idx}]`, String(safeId));
             });
 
-            // Colors
+            // Exterior Colors
+            formData.append('colors_submitted', '1');
             colors.forEach((col, idx) => {
                 formData.append(`color_names[${idx}]`, col.name);
                 formData.append(`color_hexes[${idx}]`, col.hex || '#000000');
                 if (col.imageFile) {
                     formData.append(`color_images[${idx}]`, col.imageFile);
+                } else if (col.image && !col.image.startsWith('blob:')) {
+                    formData.append(`color_existing_images[${idx}]`, col.image);
+                }
+            });
+
+            // Interior Colors
+            formData.append('interior_colors_submitted', '1');
+            interiorColors.forEach((col, idx) => {
+                formData.append(`interior_color_names[${idx}]`, col.name);
+                formData.append(`interior_color_hexes[${idx}]`, col.hex || '#000000');
+                if (col.imageFile) {
+                    formData.append(`interior_color_images[${idx}]`, col.imageFile);
+                } else if (col.image && !col.image.startsWith('blob:')) {
+                    formData.append(`interior_color_existing_images[${idx}]`, col.image);
                 }
             });
 
@@ -726,12 +745,27 @@ export const CarFormPage: React.FC = () => {
                         </div>
                     </Card>
 
-                    <Card title={t('car_form.card_colors')}>
-                        <ColorVariantsBuilder
-                            colors={colors}
-                            onChange={setColors}
-                        />
-                    </Card>
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <Card title={isEn ? 'Exterior Colors' : 'الألوان الخارجية للسيارة'}>
+                            <ColorVariantsBuilder
+                                colors={colors}
+                                onChange={setColors}
+                                title={isEn ? 'Available Exterior Colors' : 'الألوان الخارجية المتوفرة'}
+                                description={isEn ? 'Choose or add available exterior paint colors' : 'أضف أو اختر ألوان الهيكل الخارجي للسيارة'}
+                                presets={EXTERIOR_QUICK_COLORS}
+                            />
+                        </Card>
+
+                        <Card title={isEn ? 'Interior Colors' : 'الألوان الداخلية للسيارة'}>
+                            <ColorVariantsBuilder
+                                colors={interiorColors}
+                                onChange={setInteriorColors}
+                                title={isEn ? 'Available Interior Colors' : 'الألوان الداخلية للمقصورة'}
+                                description={isEn ? 'Choose or add available cabin / upholstery colors' : 'أضف أو اختر ألوان المقصورة والمقاعد الداخلية'}
+                                presets={INTERIOR_QUICK_COLORS}
+                            />
+                        </Card>
+                    </div>
 
                     <Card title={t('car_form.card_thumbnail')}>
                         {existingThumbnail ? (

@@ -45,8 +45,14 @@ final class CarRequest extends ApiBaseRequest
             'features_list.*' => ['integer', 'exists:features,id'],
             'safety_features' => ['nullable', 'array'],
             'safety_features.*' => ['integer', 'exists:safety_features,id'],
+            'colors' => ['nullable', 'array'],
             'color_names' => ['nullable', 'array'],
             'color_hexes' => ['nullable', 'array'],
+            'color_existing_images' => ['nullable', 'array'],
+            'interior_colors' => ['nullable', 'array'],
+            'interior_color_names' => ['nullable', 'array'],
+            'interior_color_hexes' => ['nullable', 'array'],
+            'interior_color_existing_images' => ['nullable', 'array'],
         ];
     }
 }

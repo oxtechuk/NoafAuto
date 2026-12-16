@@ -28,7 +28,7 @@ class Car extends Model
 
     protected $fillable = [
         'brand_id', 'category_id', 'car_model_id', 'name', 'slug', 'model', 'year', 'type',
-        'color', 'colors', 'cash_price', 'min_down_payment', 'min_installment',
+        'color', 'colors', 'interior_colors', 'cash_price', 'min_down_payment', 'min_installment',
         'description', 'features', 'specs', 'horsepower', 'thumbnail', 'badge_color', 'is_featured', 'is_active', 'is_highlighted', 'views',
         'availability_status',
     ];
@@ -37,6 +37,7 @@ class Car extends Model
 
     protected $casts = [
         'colors' => 'array',
+        'interior_colors' => 'array',
         'specs' => 'array',
         'is_featured' => 'boolean',
         'is_active' => 'boolean',
@@ -45,6 +46,19 @@ class Car extends Model
     ];
 
     public function getColorsAttribute(mixed $value): ?array
+    {
+        return $this->normalizeColorVariants($value);
+    }
+
+    public function getInteriorColorsAttribute(mixed $value): ?array
+    {
+        return $this->normalizeColorVariants($value);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>|null
+     */
+    private function normalizeColorVariants(mixed $value): ?array
     {
         $colors = is_string($value) ? json_decode($value, true) : $value;
 
@@ -55,8 +69,10 @@ class Car extends Model
         return array_map(function (mixed $color): array {
             $color = is_array($color) ? $color : [];
 
-            if (isset($color['image']) && $color['image'] !== null) {
-                $color['image'] = Storage::disk('public')->url($color['image']);
+            if (isset($color['image']) && is_string($color['image']) && $color['image'] !== '') {
+                if (! str_starts_with($color['image'], 'http://') && ! str_starts_with($color['image'], 'https://') && ! str_starts_with($color['image'], '/')) {
+                    $color['image'] = Storage::disk('public')->url($color['image']);
+                }
             }
 
             return $color;

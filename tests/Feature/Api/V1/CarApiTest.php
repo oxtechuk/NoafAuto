@@ -148,4 +148,36 @@ class CarApiTest extends TestCase
         $this->assertSame($defaultImage, $res->json('data.main_image'));
         $this->assertSame($defaultImage, $res->json('data.thumbnail'));
     }
+
+    public function test_can_store_and_expose_exterior_and_interior_colors(): void
+    {
+        $brand = Brand::factory()->create();
+
+        $createRes = $this->actingAs($this->admin, 'employee')
+            ->postJson(route('api.v1.cars.store'), [
+                'name' => ['ar' => 'بورش كايين', 'en' => 'Porsche Cayenne'],
+                'brand_id' => $brand->id,
+                'year' => 2025,
+                'type' => 'sedan',
+                'cash_price' => 380000,
+                'colors_submitted' => true,
+                'color_names' => ['أبيض لؤلؤي'],
+                'color_hexes' => ['#F8FAFC'],
+                'interior_colors_submitted' => true,
+                'interior_color_names' => ['جملي', 'أسود'],
+                'interior_color_hexes' => ['#A15C2B', '#111827'],
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.colors.0.name', 'أبيض لؤلؤي')
+            ->assertJsonPath('data.interior_colors.0.name', 'جملي')
+            ->assertJsonPath('data.interior_colors.1.hex', '#111827');
+
+        $slug = $createRes->json('data.slug');
+
+        $this->getJson(route('v1.store.api.cars.show', ['slug' => $slug]))
+            ->assertOk()
+            ->assertJsonPath('data.colors.0.hex', '#F8FAFC')
+            ->assertJsonPath('data.interior_colors.0.name', 'جملي')
+            ->assertJsonPath('data.interior_colors.1.name', 'أسود');
+    }
 }

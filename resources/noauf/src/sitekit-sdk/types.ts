@@ -76,6 +76,7 @@ export interface SkCar {
   is_current_year: boolean
   specs: (Record<string, SkSpec | string | number | null> & { hp?: string | number; fuel?: string }) | null
   colors: { hex?: string; name?: string; image?: string | null }[] | null
+  interior_colors?: { hex?: string; name?: string; image?: string | null }[] | null
   is_featured: boolean
   availability_status: string | null
   highlight: string | null
@@ -106,6 +107,14 @@ export interface SkCarsMeta {
   filter_years: (string | number)[]
   filter_fuels: { value: string; count: number }[]
   filter_prices: { min: number; max: number | null; count: number }[]
+  hero?: {
+    title?: string | null
+    subtitle?: string | null
+    image?: string | null
+    image_mobile?: string | null
+    tag?: string | null
+    brand_line?: string | null
+  } | null
 }
 
 export interface SkBlogPost {
@@ -170,6 +179,13 @@ export interface SkHeroSlide {
   button_text?: string | null
   button_url?: string | null
   badge?: string | null
+  secondary_button_text?: string | null
+  secondary_button_url?: string | null
+  stage_car_name?: string | null
+  stage_car_tag?: string | null
+  card_subtitle?: string | null
+  card_title?: string | null
+  card_monthly_price?: number | null
 }
 
 export interface SkFinanceStep {
@@ -293,6 +309,7 @@ export interface SkCalculatorLeadPayload {
   email?: string
   down_payment?: number
   period_months?: number
+  monthly_installment?: number
   preferred_color?: string
   employer_type?: string
   employer_name?: string

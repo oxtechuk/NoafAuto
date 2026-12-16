@@ -7,6 +7,12 @@
 export type CarCategory = 'suv' | 'sedan' | 'sport' | 'luxury' | 'electric' | 'crossover' | 'compact'
 export type FuelType = 'petrol' | 'diesel' | 'hybrid' | 'electric'
 
+export interface CarColor {
+  name: string
+  hex: string
+  image?: string | null
+}
+
 export interface Car {
   /** URL identifier (Sitekit car slug) */
   id: string
@@ -33,6 +39,8 @@ export interface Car {
   series?: string
   description?: string
   features?: string[]
+  colors?: CarColor[]
+  interiorColors?: CarColor[]
 }
 
 export interface CarFilters {
@@ -137,6 +145,13 @@ export interface FinanceLeadPayload {
   phone: string
   city: string
   consent: boolean
+  carId?: string
+  color?: string
+  salary?: number
+  obligations?: number
+  downPayment?: number
+  months?: number
+  monthlyInstallment?: number
 }
 
 export interface FinanceRequestPayload extends FinanceLeadPayload {
@@ -146,6 +161,7 @@ export interface FinanceRequestPayload extends FinanceLeadPayload {
   obligations: number
   downPayment: number
   months: number
+  monthlyInstallment?: number
 }
 
 export interface CustomCarRequestPayload {

@@ -152,14 +152,32 @@ export const HeroSlidesPage: React.FC = () => {
             columns={[
                 { key: 'image', title: t('content.image'), type: 'image' },
                 { key: 'title', title: t('content.main_title') },
-                { key: 'subtitle', title: t('content.subtitle') },
+                { key: 'card_title', title: t('content.card_car', { defaultValue: 'سيارة البطاقة' }) },
+                { key: 'sort_order', title: t('common.sort_order', { defaultValue: 'الترتيب' }) },
                 { key: 'is_active', title: t('common.status'), type: 'boolean' },
             ]}
+            defaultFormData={{
+                button_url: '/cars',
+                secondary_button_url: '/blog/car-finance-guide',
+                sort_order: 1,
+                is_active: true,
+            }}
             formFields={[
-                { name: 'title', label: t('content.main_title'), type: 'text', required: true, multilingual: true },
-                { name: 'subtitle', label: t('content.subtitle'), type: 'text', multilingual: true },
-                { name: 'image', label: t('content.slide_image'), type: 'file', required: true },
-                { name: 'link', label: t('content.button_url'), type: 'text', placeholder: '/cars' },
+                { name: 'badge', label: t('content.eyebrow', { defaultValue: 'النص العلوي (Eyebrow)' }), type: 'text', multilingual: true, placeholder: 'اختيارك يعكس طموحك' },
+                { name: 'title', label: t('content.main_title'), type: 'textarea', required: true, multilingual: true },
+                { name: 'description', label: t('content.description', { defaultValue: 'الوصف التفصيلي' }), type: 'textarea', multilingual: true },
+                { name: 'button_text', label: t('content.primary_button_text', { defaultValue: 'نص الزر الأول' }), type: 'text', multilingual: true, placeholder: 'اكتشف السيارات' },
+                { name: 'button_url', label: t('content.button_url'), type: 'text', placeholder: '/cars' },
+                { name: 'secondary_button_text', label: t('content.secondary_button_text', { defaultValue: 'نص الزر الثاني' }), type: 'text', multilingual: true, placeholder: 'اكتشف خيارات التمويل' },
+                { name: 'secondary_button_url', label: t('content.secondary_button_url', { defaultValue: 'رابط الزر الثاني' }), type: 'text', placeholder: '/blog/car-finance-guide' },
+                { name: 'subtitle', label: t('content.stage_watermark', { defaultValue: 'النص الخلفي للمنصة (مثال: THE NEXT CHAPTER)' }), type: 'textarea', multilingual: true },
+                { name: 'image_desktop', label: t('content.slide_image'), type: 'file' },
+                { name: 'stage_car_name', label: t('content.stage_car_name', { defaultValue: 'اسم السيارة على المنصة' }), type: 'text', multilingual: true, placeholder: 'PORSCHE CAYENNE GTS' },
+                { name: 'stage_car_tag', label: t('content.stage_car_tag', { defaultValue: 'وسم السيارة (مثال: 2024 / SUV)' }), type: 'text', multilingual: true, placeholder: '2024 / SUV' },
+                { name: 'card_subtitle', label: t('content.card_subtitle', { defaultValue: 'سطر الماركة والموديل بالكرت' }), type: 'text', multilingual: true, placeholder: 'Porsche · 2024' },
+                { name: 'card_title', label: t('content.card_title', { defaultValue: 'اسم السيارة بالكرت الأبيض' }), type: 'text', multilingual: true, placeholder: 'Cayenne GTS' },
+                { name: 'card_monthly_price', label: t('content.card_monthly_price', { defaultValue: 'القسط الشهري بالكرت (ر.س)' }), type: 'number', placeholder: '10600' },
+                { name: 'sort_order', label: t('common.sort_order', { defaultValue: 'الترتيب' }), type: 'number' },
                 { name: 'is_active', label: t('common.enabled'), type: 'switch' },
             ]}
         />

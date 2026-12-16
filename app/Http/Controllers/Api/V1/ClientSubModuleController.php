@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\ApiBaseController;
 use App\Models\Booking;
 use App\Models\CalculatorLead;
 use App\Models\ContactSource;
+use App\Models\Employee;
 use App\Models\GeneralSetting;
 use App\Models\NewsletterSubscriber;
 use Illuminate\Http\Request;
@@ -16,12 +17,32 @@ use Illuminate\Validation\Rule;
 
 class ClientSubModuleController extends ApiBaseController
 {
+    private function authorizePermission(Request $request, string $permission): Employee
+    {
+        /** @var Employee|null $employee */
+        $employee = $request->user('employee');
+        if (! $employee || (! $employee->isAdmin() && ! $employee->checkPermissionTo($permission, 'employee'))) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        return $employee;
+    }
+
     // ==========================================
     // CALCULATOR LEADS
     // ==========================================
     public function calculatorLeadsIndex(Request $request): ApiResponse
     {
+        $employee = $this->authorizePermission($request, 'manage-calculator-leads');
+
         $query = CalculatorLead::query()->with(['car.brand', 'booking']);
+
+        if (! $employee->isAdmin()) {
+            $query->where(function ($q) use ($employee) {
+                $q->whereHas('booking', fn ($b) => $b->where('assigned_to', $employee->id))
+                    ->orWhereDoesntHave('booking');
+            });
+        }
 
         if ($request->filled('search')) {
             $s = trim((string) $request->input('search'));
@@ -36,8 +57,13 @@ class ClientSubModuleController extends ApiBaseController
         return $this->respondPaginated($leads, 'Calculator leads retrieved');
     }
 
-    public function calculatorLeadsDestroy(CalculatorLead $lead): ApiResponse
+    public function calculatorLeadsDestroy(Request $request, CalculatorLead $lead): ApiResponse
     {
+        $employee = $this->authorizePermission($request, 'manage-calculator-leads');
+        if (! $employee->isAdmin() && $lead->booking && (int) $lead->booking->assigned_to !== $employee->id) {
+            abort(403, 'Unauthorized action.');
+        }
+
         $lead->delete();
 
         return $this->respondSuccess(null, 'Calculator lead deleted');
@@ -48,6 +74,8 @@ class ClientSubModuleController extends ApiBaseController
     // ==========================================
     public function contactSourcesIndex(Request $request): ApiResponse
     {
+        $this->authorizePermission($request, 'manage-contact-sources');
+
         $query = ContactSource::query()->withCount('leads');
         if ($request->filled('search')) {
             $s = trim((string) $request->input('search'));
@@ -60,6 +88,8 @@ class ClientSubModuleController extends ApiBaseController
 
     public function contactSourcesStore(Request $request): ApiResponse
     {
+        $this->authorizePermission($request, 'manage-contact-sources');
+
         $data = $request->validate([
             'name' => 'required|string|max:100',
             'sort_order' => 'nullable|integer',
@@ -74,6 +104,8 @@ class ClientSubModuleController extends ApiBaseController
 
     public function contactSourcesUpdate(Request $request, ContactSource $source): ApiResponse
     {
+        $this->authorizePermission($request, 'manage-contact-sources');
+
         $data = $request->validate([
             'name' => 'sometimes|string|max:100',
             'sort_order' => 'nullable|integer',
@@ -90,8 +122,10 @@ class ClientSubModuleController extends ApiBaseController
         return $this->respondSuccess($source, 'Contact source updated');
     }
 
-    public function contactSourcesDestroy(ContactSource $source): ApiResponse
+    public function contactSourcesDestroy(Request $request, ContactSource $source): ApiResponse
     {
+        $this->authorizePermission($request, 'manage-contact-sources');
+
         $source->delete();
 
         return $this->respondSuccess(null, 'Contact source deleted');
@@ -102,6 +136,8 @@ class ClientSubModuleController extends ApiBaseController
     // ==========================================
     public function newsletterIndex(Request $request): ApiResponse
     {
+        $this->authorizePermission($request, 'manage-newsletter');
+
         $query = NewsletterSubscriber::query();
         if ($request->filled('search')) {
             $s = trim((string) $request->input('search'));
@@ -112,8 +148,10 @@ class ClientSubModuleController extends ApiBaseController
         return $this->respondPaginated($subscribers, 'Newsletter subscribers retrieved');
     }
 
-    public function newsletterDestroy(NewsletterSubscriber $subscriber): ApiResponse
+    public function newsletterDestroy(Request $request, NewsletterSubscriber $subscriber): ApiResponse
     {
+        $this->authorizePermission($request, 'manage-newsletter');
+
         $subscriber->delete();
 
         return $this->respondSuccess(null, 'Newsletter subscriber deleted');
@@ -122,8 +160,10 @@ class ClientSubModuleController extends ApiBaseController
     // ==========================================
     // KANBAN TRACKING
     // ==========================================
-    public function trackingIndex(): ApiResponse
+    public function trackingIndex(Request $request): ApiResponse
     {
+        $employee = $this->authorizePermission($request, 'manage-tracking');
+
         $stages = [];
         foreach (Booking::STATUSES as $key => $meta) {
             $stages[$key] = [
@@ -138,6 +178,7 @@ class ClientSubModuleController extends ApiBaseController
 
         $bookings = Booking::with(['car.brand', 'assignedEmployee'])
             ->whereIn('status', array_keys(Booking::STATUSES))
+            ->when(! $employee->isAdmin(), fn ($q) => $q->where('assigned_to', $employee->id))
             ->latest()
             ->take(300)
             ->get();
@@ -166,6 +207,12 @@ class ClientSubModuleController extends ApiBaseController
 
     public function trackingUpdateStage(Request $request, Booking $booking): ApiResponse
     {
+        $employee = $this->authorizePermission($request, 'manage-tracking');
+
+        if (! $employee->isAdmin() && (int) $booking->assigned_to !== $employee->id) {
+            abort(403, 'Unauthorized to update another employee\'s booking.');
+        }
+
         $data = $request->validate([
             'stage' => ['required', 'string', Rule::in(array_keys(Booking::STATUSES))],
         ]);
@@ -177,8 +224,10 @@ class ClientSubModuleController extends ApiBaseController
     // ==========================================
     // CALCULATOR SETTINGS
     // ==========================================
-    public function calculatorSettingsShow(): ApiResponse
+    public function calculatorSettingsShow(Request $request): ApiResponse
     {
+        $this->authorizePermission($request, 'manage-calculator-settings');
+
         $settings = GeneralSetting::where('group', 'calculator')->pluck('value', 'key');
 
         return $this->respondSuccess($settings, 'Calculator settings retrieved');
@@ -186,6 +235,8 @@ class ClientSubModuleController extends ApiBaseController
 
     public function calculatorSettingsUpdate(Request $request): ApiResponse
     {
+        $this->authorizePermission($request, 'manage-calculator-settings');
+
         $data = $request->validate([
             'profit_rate' => 'nullable|numeric',
             'max_years' => 'nullable|integer',

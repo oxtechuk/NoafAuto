@@ -26,6 +26,7 @@ class CarMiniResource extends JsonResource
             'year' => $this->year,
             'specs' => $this->specs,
             'colors' => $this->colors,
+            'interior_colors' => $this->interior_colors,
             'is_featured' => $this->is_featured,
             'availability_status' => $this->availability_status,
             'highlight' => $this->is_highlighted !== 'none' ? $this->is_highlighted : null,

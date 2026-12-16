@@ -141,6 +141,13 @@ final class HomeApiService
             'button_url' => $this->normalizeStoreUrl($slide->button_url),
             'button_text' => $slide->button_text,
             'badge' => $slide->badge,
+            'secondary_button_text' => $slide->secondary_button_text,
+            'secondary_button_url' => $this->normalizeStoreUrl($slide->secondary_button_url),
+            'stage_car_name' => $slide->stage_car_name,
+            'stage_car_tag' => $slide->stage_car_tag,
+            'card_subtitle' => $slide->card_subtitle,
+            'card_title' => $slide->card_title,
+            'card_monthly_price' => $slide->card_monthly_price,
         ])->values()->all();
     }
 

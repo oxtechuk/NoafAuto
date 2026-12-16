@@ -18,11 +18,14 @@ class RoleController extends ApiBaseController
 {
     private const RELATIONS = ['permissions'];
 
-    public function index(): ApiResponse
+    public function index(Request $request): ApiResponse
     {
         Gate::authorize('viewAny', Role::class);
 
+        $actor = $request->user('employee');
+
         $roles = Role::where('guard_name', 'employee')
+            ->when(! $actor?->isAdmin(), fn ($q) => $q->where('name', '!=', 'admin'))
             ->with(self::RELATIONS)
             ->withCount('users')
             ->latest()
@@ -78,13 +81,28 @@ class RoleController extends ApiBaseController
     {
         Gate::authorize('create', Role::class);
 
+        $actor = $request->user('employee');
+        $name = trim((string) $request->input('name'));
+        $permissions = array_values(array_filter(array_map('strval', (array) $request->input('permissions', []))));
+
+        if (! $actor?->isAdmin()) {
+            if (strtolower($name) === 'admin') {
+                abort(403, 'Unauthorized to create admin role.');
+            }
+            foreach ($permissions as $permission) {
+                if (! $actor?->checkPermissionTo($permission, 'employee')) {
+                    abort(403, 'Unauthorized to grant permissions you do not hold.');
+                }
+            }
+        }
+
         $role = Role::create([
-            'name' => $request->input('name'),
+            'name' => $name,
             'guard_name' => 'employee',
         ]);
 
         if ($request->has('permissions')) {
-            $role->syncPermissions((array) $request->input('permissions'));
+            $role->syncPermissions($permissions);
         }
 
         return $this->respondCreated($this->roleData($role), 'Role created successfully');
@@ -101,10 +119,29 @@ class RoleController extends ApiBaseController
     {
         Gate::authorize('update', $role);
 
-        $role->update(['name' => $request->input('name')]);
+        $actor = $request->user('employee');
+        $name = trim((string) $request->input('name'));
+        $permissions = array_values(array_filter(array_map('strval', (array) $request->input('permissions', []))));
+
+        if ($role->name === 'admin' && strtolower($name) !== 'admin') {
+            abort(403, 'Cannot rename primary admin role.');
+        }
+
+        if (! $actor?->isAdmin()) {
+            if (strtolower($name) === 'admin') {
+                abort(403, 'Unauthorized to assign admin role name.');
+            }
+            foreach ($permissions as $permission) {
+                if (! $actor?->checkPermissionTo($permission, 'employee')) {
+                    abort(403, 'Unauthorized to grant permissions you do not hold.');
+                }
+            }
+        }
+
+        $role->update(['name' => $name]);
 
         if ($request->has('permissions')) {
-            $role->syncPermissions((array) $request->input('permissions'));
+            $role->syncPermissions($permissions);
         }
 
         return $this->respondSuccess($this->roleData($role), 'Role updated successfully');

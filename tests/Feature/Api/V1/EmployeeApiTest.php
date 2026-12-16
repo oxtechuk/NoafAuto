@@ -184,4 +184,91 @@ class EmployeeApiTest extends TestCase
             ->deleteJson(route('api.v1.employees.destroy', $this->admin))
             ->assertForbidden();
     }
+
+    public function test_create_and_update_employee_using_roles_array_from_admin_spa(): void
+    {
+        $viewerRole = Role::findOrCreate('viewer', 'employee');
+
+        $response = $this->actingAs($this->admin, 'employee')
+            ->postJson(route('api.v1.employees.store'), [
+                'name' => 'SPA User',
+                'email' => 'spa@example.com',
+                'password' => 'secret123',
+                'phone' => '',
+                'is_active' => true,
+                'roles' => ['sales', 'viewer'],
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.role', 'sales');
+
+        /** @var Employee $created */
+        $created = Employee::findOrFail($response->json('data.id'));
+        $this->assertTrue($created->hasRole('sales'));
+        $this->assertTrue($created->hasRole($viewerRole));
+
+        $this->actingAs($this->admin, 'employee')
+            ->putJson(route('api.v1.employees.update', $created), [
+                'name' => 'SPA User Updated',
+                'email' => 'spa@example.com',
+                'roles' => ['viewer'],
+                'is_active' => true,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.role', 'viewer');
+
+        $this->assertTrue($created->fresh()->hasRole('viewer'));
+        $this->assertFalse($created->fresh()->hasRole('sales'));
+    }
+
+    public function test_non_admin_manager_cannot_touch_admin_or_escalate_roles(): void
+    {
+        // Manager list hides admin accounts
+        $listResponse = $this->actingAs($this->manager, 'employee')
+            ->getJson(route('api.v1.employees.index', ['all' => 1]))
+            ->assertOk();
+
+        $ids = collect($listResponse->json('data'))->pluck('id')->all();
+        $this->assertNotContains($this->admin->id, $ids);
+        $this->assertContains($this->sales->id, $ids);
+
+        // Cannot create an admin
+        $this->actingAs($this->manager, 'employee')
+            ->postJson(route('api.v1.employees.store'), [
+                'name' => 'Rogue Admin',
+                'email' => 'rogue@example.com',
+                'password' => 'secret123',
+                'roles' => ['admin'],
+            ])
+            ->assertForbidden();
+
+        // Cannot view, update, deactivate, or delete admin
+        $this->actingAs($this->manager, 'employee')
+            ->getJson(route('api.v1.employees.show', $this->admin))
+            ->assertForbidden();
+
+        $this->actingAs($this->manager, 'employee')
+            ->putJson(route('api.v1.employees.update', $this->admin), [
+                'name' => 'Hacked Admin',
+                'email' => $this->admin->email,
+                'role' => 'sales',
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($this->manager, 'employee')
+            ->postJson(route('api.v1.employees.toggle-active', $this->admin))
+            ->assertForbidden();
+
+        $this->actingAs($this->manager, 'employee')
+            ->deleteJson(route('api.v1.employees.destroy', $this->admin))
+            ->assertForbidden();
+
+        // Cannot escalate own role to admin via self-update
+        $this->actingAs($this->sales, 'employee')
+            ->putJson(route('api.v1.employees.update', $this->sales), [
+                'name' => $this->sales->name,
+                'email' => $this->sales->email,
+                'role' => 'admin',
+            ])
+            ->assertForbidden();
+    }
 }

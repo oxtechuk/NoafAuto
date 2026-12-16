@@ -148,10 +148,25 @@ class CalculatorTest extends TestCase
         $this->assertDatabaseMissing('bookings', ['client_name' => 'عميل بدون سيارة']);
     }
 
-    public function test_submitted_lead_from_external_storefront_creates_purchase_booking(): void
+    public function test_submitted_calculator_lead_is_saved_only_in_calculator_leads_without_creating_booking(): void
     {
         Queue::fake();
 
+        // First draft from Step 2 -> Step 3
+        $this->postJson('/api/v1/store/calculator/lead', [
+            'car_ids' => [$this->car->id],
+            'name' => 'عميل واجهة مستقلة',
+            'phone' => '0512345679',
+            'city' => 'جدة',
+            'salary' => 0,
+            'monthly_obligations' => 0,
+            'down_payment' => 20000,
+            'period_months' => 60,
+            'preferred_color' => 'black',
+            'is_submitted' => false,
+        ])->assertStatus(201);
+
+        // Final submission from Step 3 updates the same draft cleanly
         $this->postJson('/api/v1/store/calculator/lead', [
             'car_ids' => [$this->car->id],
             'name' => 'عميل واجهة مستقلة',
@@ -161,16 +176,17 @@ class CalculatorTest extends TestCase
             'monthly_obligations' => 2000,
             'down_payment' => 20000,
             'period_months' => 60,
+            'monthly_installment' => 1750,
             'preferred_color' => 'black',
             'is_submitted' => true,
         ])->assertStatus(201);
 
+        $this->assertDatabaseCount('calculator_leads', 1);
         $this->assertDatabaseHas('calculator_leads', ['car_id' => $this->car->id]);
-        $this->assertDatabaseHas('bookings', [
+        $this->assertDatabaseHas('leads', [
             'client_name' => 'عميل واجهة مستقلة',
             'car_id' => $this->car->id,
-            'source' => 'cars',
-            'booking_type' => 'purchase',
         ]);
+        $this->assertDatabaseMissing('bookings', ['client_name' => 'عميل واجهة مستقلة']);
     }
 }

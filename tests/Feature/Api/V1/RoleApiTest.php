@@ -125,4 +125,36 @@ class RoleApiTest extends TestCase
 
         $this->assertDatabaseMissing('roles', ['id' => $customRole->id]);
     }
+
+    public function test_non_admin_with_manage_roles_cannot_modify_admin_role_or_escalate_permissions(): void
+    {
+        $hrRole = Role::create(['name' => 'hr_manager', 'guard_name' => 'employee']);
+        $hrRole->givePermissionTo(['manage-roles', 'manage-tasks']);
+
+        $hrEmployee = Employee::factory()->create(['role' => 'hr_manager']);
+        $hrEmployee->assignRole($hrRole);
+
+        // Admin role is filtered out from non-admin role list
+        $indexRes = $this->actingAs($hrEmployee, 'employee')
+            ->getJson(route('api.v1.roles.index'))
+            ->assertOk();
+        $this->assertNotContains('admin', collect($indexRes->json('data'))->pluck('name')->all());
+
+        // Cannot update admin role
+        $adminRole = Role::findByName('admin', 'employee');
+        $this->actingAs($hrEmployee, 'employee')
+            ->putJson(route('api.v1.roles.update', $adminRole), [
+                'name' => 'admin',
+                'permissions' => ['manage-tasks'],
+            ])
+            ->assertForbidden();
+
+        // Cannot create a role with permissions the actor does not possess (e.g. manage-leads)
+        $this->actingAs($hrEmployee, 'employee')
+            ->postJson(route('api.v1.roles.store'), [
+                'name' => 'sneaky_role',
+                'permissions' => ['manage-leads'],
+            ])
+            ->assertForbidden();
+    }
 }

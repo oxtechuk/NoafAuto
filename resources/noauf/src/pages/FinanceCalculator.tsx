@@ -129,7 +129,25 @@ export default function FinanceCalculator() {
               </div>
               <p className="mt-6 text-small text-muted">{t('finance.colorNote')}</p>
               <div className="mt-[44px] grid gap-4 sm:grid-cols-[1fr_200px] sm:gap-6">
-                <Button variant="dark" className="h-[52px]" onClick={() => setStep(3)}>{t('finance.s2Next')}</Button>
+                <Button
+                  variant="dark"
+                  className="h-[52px]"
+                  onClick={() => {
+                    void saveFinanceLead({
+                      ...lead,
+                      carId: car.id,
+                      color: colorName,
+                      salary,
+                      obligations,
+                      downPayment: down,
+                      months,
+                      monthlyInstallment: calc.monthly,
+                    })
+                    setStep(3)
+                  }}
+                >
+                  {t('finance.s2Next')}
+                </Button>
                 <Button variant="soft" className="h-[52px]" onClick={() => setStep(1)}>{t('finance.s2Back')}</Button>
               </div>
             </>
@@ -207,7 +225,17 @@ export default function FinanceCalculator() {
                   disabled={busy}
                   onClick={async () => {
                     setBusy(true)
-                    await submitFinanceRequest({ ...lead, leadId, carId: car.id, color, salary, obligations, downPayment: down, months })
+                    await submitFinanceRequest({
+                      ...lead,
+                      leadId,
+                      carId: car.id,
+                      color: colorName,
+                      salary,
+                      obligations,
+                      downPayment: down,
+                      months,
+                      monthlyInstallment: calc.monthly,
+                    })
                     setBusy(false)
                     setStep(4)
                   }}

@@ -181,6 +181,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
         Route::get('content/hero-slides', [V1CmsController::class, 'heroSlidesIndex'])->name('content.hero-slides.index');
         Route::post('content/hero-slides', [V1CmsController::class, 'heroSlidesStore'])->name('content.hero-slides.store');
+        Route::put('content/hero-slides/{slide}', [V1CmsController::class, 'heroSlidesUpdate'])->name('content.hero-slides.update');
         Route::delete('content/hero-slides/{slide}', [V1CmsController::class, 'heroSlidesDestroy'])->name('content.hero-slides.destroy');
 
         Route::get('content/promo-cards', [V1CmsController::class, 'promoCardsIndex'])->name('content.promo-cards.index');

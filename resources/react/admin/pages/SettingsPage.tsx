@@ -122,15 +122,25 @@ export const SettingsPage: React.FC = () => {
     const isCmsMode = location.pathname.startsWith('/content/');
     const [searchParams, setSearchParams] = useSearchParams();
 
-    const initialTab = (searchParams.get('tab') as TabKey) || (isCmsMode ? 'gallery' : 'basic');
+    const defaultTabForRoute = (): TabKey => {
+        if (location.pathname.endsWith('/promo-banners')) return 'cars_hero';
+        if (location.pathname.endsWith('/promo-cards')) return 'promo';
+        if (location.pathname.endsWith('/finance-steps')) return 'booking_steps';
+        if (isCmsMode) return 'gallery';
+        return 'basic';
+    };
+
+    const initialTab = (searchParams.get('tab') as TabKey) || defaultTabForRoute();
     const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
 
     useEffect(() => {
         const paramTab = searchParams.get('tab') as TabKey | null;
         if (paramTab && paramTab !== activeTab) {
             setActiveTab(paramTab);
+        } else if (!paramTab) {
+            setActiveTab(defaultTabForRoute());
         }
-    }, [searchParams]);
+    }, [searchParams, location.pathname]);
 
     // Fetch enabled modules so their settings appear automatically inside Site Settings (excluding skipped modules)
     const { data: modulesData } = useQuery({
@@ -1649,7 +1659,7 @@ export const SettingsPage: React.FC = () => {
                                                     </div>
 
                                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                        <div className="sm:col-span-2 space-y-2">
+                                                    <div className="sm:col-span-2 space-y-2">
                                                             <label className="block text-xs font-semibold text-slate-700">{t('settings.popup.image_label')}</label>
                                                             <div className="h-32 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center overflow-hidden">
                                                                 {fileUploads.popup_image ? (
@@ -1919,6 +1929,48 @@ export const SettingsPage: React.FC = () => {
                                                             value={heroObj.subtitle?.en || ''}
                                                             onChange={(e) => handleNestedChange('store_hero', 'subtitle', { ...heroObj.subtitle, en: e.target.value })}
                                                             rows={3}
+                                                            className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-100/70 border-0"
+                                                            dir="ltr"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-xs font-semibold text-slate-700 mb-1">اسم السيارة / التاج أسفل الصورة — عربي</label>
+                                                        <input
+                                                            type="text"
+                                                            value={heroObj.tag?.ar || ''}
+                                                            onChange={(e) => handleNestedChange('store_hero', 'tag', { ...heroObj.tag, ar: e.target.value })}
+                                                            placeholder="PORSCHE / CAYENNE GTS"
+                                                            className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-100/70 border-0"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-xs font-semibold text-slate-700 mb-1">اسم السيارة / التاج أسفل الصورة — إنجليزي</label>
+                                                        <input
+                                                            type="text"
+                                                            value={heroObj.tag?.en || ''}
+                                                            onChange={(e) => handleNestedChange('store_hero', 'tag', { ...heroObj.tag, en: e.target.value })}
+                                                            placeholder="PORSCHE / CAYENNE GTS"
+                                                            className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-100/70 border-0"
+                                                            dir="ltr"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-xs font-semibold text-slate-700 mb-1">السطر السفلي الذهبي — عربي</label>
+                                                        <input
+                                                            type="text"
+                                                            value={heroObj.brand_line?.ar || ''}
+                                                            onChange={(e) => handleNestedChange('store_hero', 'brand_line', { ...heroObj.brand_line, ar: e.target.value })}
+                                                            placeholder="نواف أوتو / اختيار يليق بك"
+                                                            className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-100/70 border-0"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-xs font-semibold text-slate-700 mb-1">السطر السفلي الذهبي — إنجليزي</label>
+                                                        <input
+                                                            type="text"
+                                                            value={heroObj.brand_line?.en || ''}
+                                                            onChange={(e) => handleNestedChange('store_hero', 'brand_line', { ...heroObj.brand_line, en: e.target.value })}
+                                                            placeholder="Nawaf Auto / A choice that suits you"
                                                             className="w-full px-3.5 py-2.5 text-xs rounded-xl bg-slate-100/70 border-0"
                                                             dir="ltr"
                                                         />

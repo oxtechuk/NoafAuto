@@ -119,15 +119,37 @@ class CarController extends ApiBaseController
             );
         }
 
-        $colors = $this->buildColorsArray($request);
+        $colors = $this->buildColorVariants(
+            $request,
+            'colors',
+            'color_names',
+            'color_hexes',
+            'color_images',
+            'color_existing_images',
+            'colors_submitted'
+        );
         if ($colors !== null) {
             $data['colors'] = $colors;
+        }
+
+        $interiorColors = $this->buildColorVariants(
+            $request,
+            'interior_colors',
+            'interior_color_names',
+            'interior_color_hexes',
+            'interior_color_images',
+            'interior_color_existing_images',
+            'interior_colors_submitted'
+        );
+        if ($interiorColors !== null) {
+            $data['interior_colors'] = $interiorColors;
         }
 
         $data['cash_price'] = isset($data['cash_price']) && is_numeric($data['cash_price']) ? (float) $data['cash_price'] : 0.0;
         $data['min_down_payment'] = isset($data['min_down_payment']) && is_numeric($data['min_down_payment']) ? (float) $data['min_down_payment'] : 0.0;
         $data['min_installment'] = isset($data['min_installment']) && is_numeric($data['min_installment']) ? (float) $data['min_installment'] : 0.0;
         $data['year'] = isset($data['year']) && is_numeric($data['year']) ? (int) $data['year'] : (int) date('Y');
+        $data['type'] = filled($data['type'] ?? null) ? (string) $data['type'] : 'sedan';
         $data['is_active'] = $request->boolean('is_active', true);
         $data['is_featured'] = $request->boolean('is_featured', false);
 
@@ -177,9 +199,30 @@ class CarController extends ApiBaseController
             );
         }
 
-        $colors = $this->buildColorsArray($request);
+        $colors = $this->buildColorVariants(
+            $request,
+            'colors',
+            'color_names',
+            'color_hexes',
+            'color_images',
+            'color_existing_images',
+            'colors_submitted'
+        );
         if ($colors !== null) {
             $data['colors'] = $colors;
+        }
+
+        $interiorColors = $this->buildColorVariants(
+            $request,
+            'interior_colors',
+            'interior_color_names',
+            'interior_color_hexes',
+            'interior_color_images',
+            'interior_color_existing_images',
+            'interior_colors_submitted'
+        );
+        if ($interiorColors !== null) {
+            $data['interior_colors'] = $interiorColors;
         }
 
         $car->update($data);
@@ -298,30 +341,43 @@ class CarController extends ApiBaseController
     /**
      * @return array<int, array{name: string, hex: string, image: ?string}>|null
      */
-    private function buildColorsArray(Request $request): ?array
-    {
-        if (! $request->has('color_names') && ! $request->has('colors')) {
+    private function buildColorVariants(
+        Request $request,
+        string $arrayKey,
+        string $namesKey,
+        string $hexesKey,
+        string $imagesKey,
+        string $existingImagesKey,
+        string $submittedKey
+    ): ?array {
+        if (! $request->has($namesKey) && ! $request->has($arrayKey) && ! $request->boolean($submittedKey)) {
             return null;
         }
 
         // Support direct JSON colors payload
-        if ($request->has('colors') && is_array($request->input('colors'))) {
-            return $request->input('colors');
+        if ($request->has($arrayKey) && is_array($request->input($arrayKey))) {
+            return $request->input($arrayKey);
         }
 
         $colors = [];
-        $colorNames = (array) $request->input('color_names', []);
-        $colorHexes = (array) $request->input('color_hexes', []);
-        $colorFiles = (array) $request->file('color_images', []);
+        $colorNames = (array) $request->input($namesKey, []);
+        $colorHexes = (array) $request->input($hexesKey, []);
+        $colorFiles = (array) $request->file($imagesKey, []);
+        $existingImages = (array) $request->input($existingImagesKey, []);
 
         foreach ($colorNames as $i => $name) {
             if (empty($name) && empty($colorHexes[$i] ?? '')) {
                 continue;
             }
+            $existingImage = isset($existingImages[$i]) && is_string($existingImages[$i]) ? trim($existingImages[$i]) : null;
+            if ($existingImage && preg_match('#/storage/(.+)$#', $existingImage, $m)) {
+                $existingImage = $m[1];
+            }
+
             $entry = [
                 'name' => (string) $name,
                 'hex' => (string) ($colorHexes[$i] ?? '#000000'),
-                'image' => null,
+                'image' => $existingImage ?: null,
             ];
             if (! empty($colorFiles[$i])) {
                 $entry['image'] = $this->imageOptimizer->storeAndOptimize(
@@ -333,6 +389,6 @@ class CarController extends ApiBaseController
             $colors[] = $entry;
         }
 
-        return $colors ?: null;
+        return $request->boolean($submittedKey) ? $colors : ($colors ?: null);
     }
 }

@@ -25,7 +25,15 @@ class EmployeeController extends ApiBaseController
     {
         Gate::authorize('viewAny', Employee::class);
 
+        $actor = $request->user('employee');
         $query = Employee::query()->with(self::RELATIONS)->withCount('bookings');
+
+        if (! $actor?->isAdmin()) {
+            $query->where(function ($q) {
+                $q->where('role', '!=', 'admin')
+                    ->orWhereNull('role');
+            })->whereDoesntHave('roles', fn ($q) => $q->where('name', 'admin'));
+        }
 
         if ($request->has('is_active')) {
             $query->where('is_active', $request->boolean('is_active'));
@@ -64,15 +72,27 @@ class EmployeeController extends ApiBaseController
     {
         Gate::authorize('create', Employee::class);
 
+        /** @var Employee $actor */
+        $actor = $request->user('employee');
+        $roleNames = array_values(array_filter(array_unique((array) ($request->input('roles') ?: [$request->input('role')]))));
+
+        if (! $actor->isAdmin() && in_array('admin', $roleNames, true)) {
+            abort(403, 'Unauthorized to assign admin role.');
+        }
+
         $data = $request->validated();
+        unset($data['roles']);
+        $data['role'] = $roleNames[0];
         $data['password'] = Hash::make($data['password']);
+        if (! array_key_exists('is_active', $data) || $data['is_active'] === null) {
+            $data['is_active'] = true;
+        }
 
         $employee = Employee::create($data);
 
-        $roleName = (string) $request->input('role');
-        $role = Role::where('name', $roleName)->where('guard_name', 'employee')->first();
-        if ($role) {
-            $employee->assignRole($role);
+        $roles = Role::whereIn('name', $roleNames)->where('guard_name', 'employee')->get();
+        if ($roles->isNotEmpty()) {
+            $employee->syncRoles($roles);
         }
 
         return $this->respondCreated($this->employeeData($employee), 'Employee created successfully');
@@ -89,7 +109,34 @@ class EmployeeController extends ApiBaseController
     {
         Gate::authorize('update', $employee);
 
+        /** @var Employee $actor */
+        $actor = $request->user('employee');
+        $roleNames = array_values(array_filter(array_unique((array) ($request->input('roles') ?: [$request->input('role')]))));
+
+        if (! $actor->isAdmin()) {
+            if ($employee->isAdmin() || in_array('admin', $roleNames, true)) {
+                abort(403, 'Unauthorized to modify admin account or assign admin role.');
+            }
+
+            if ($actor->id === $employee->id) {
+                $currentRoles = $employee->roles()->pluck('name')->sort()->values()->all();
+                $requestedRoles = collect($roleNames)->sort()->values()->all();
+                if ($currentRoles !== $requestedRoles && $requestedRoles !== [$employee->role]) {
+                    abort(403, 'Unauthorized to modify your own role.');
+                }
+            }
+        }
+
         $data = $request->validated();
+        unset($data['roles']);
+        $data['role'] = $roleNames[0];
+
+        if (! $actor->isAdmin() && $actor->id === $employee->id) {
+            unset($data['role'], $data['is_active']);
+        } elseif (array_key_exists('is_active', $data) && $data['is_active'] === null) {
+            unset($data['is_active']);
+        }
+
         if (! empty($data['password'])) {
             $data['password'] = Hash::make($data['password']);
         } else {
@@ -98,10 +145,11 @@ class EmployeeController extends ApiBaseController
 
         $employee->update($data);
 
-        $roleName = (string) $request->input('role');
-        $role = Role::where('name', $roleName)->where('guard_name', 'employee')->first();
-        if ($role) {
-            $employee->syncRoles([$role]);
+        if ($actor->isAdmin() || $actor->id !== $employee->id) {
+            $roles = Role::whereIn('name', $roleNames)->where('guard_name', 'employee')->get();
+            if ($roles->isNotEmpty()) {
+                $employee->syncRoles($roles);
+            }
         }
 
         return $this->respondSuccess($this->employeeData($employee), 'Employee updated successfully');
@@ -126,8 +174,8 @@ class EmployeeController extends ApiBaseController
         Gate::authorize('update', $employee);
 
         $currentEmployee = $request->user('employee');
-        if ($currentEmployee && $currentEmployee->id === $employee->id) {
-            abort(403, 'Cannot deactivate your own account');
+        if ($currentEmployee && ($currentEmployee->id === $employee->id || (! $currentEmployee->isAdmin() && $employee->isAdmin()))) {
+            abort(403, 'Unauthorized to change status of this account');
         }
 
         $employee->update(['is_active' => ! $employee->is_active]);

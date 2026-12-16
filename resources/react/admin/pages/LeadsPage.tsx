@@ -311,16 +311,21 @@ export const LeadsPage: React.FC = () => {
     const { t } = useTranslation('admin');
     const [searchParams] = useSearchParams();
     const [search, setSearch] = useState(() => searchParams.get('search') ?? '');
+    const [sourceFilter, setSourceFilter] = useState<string>('');
     const [page, setPage] = useState(1);
     const [notesLead, setNotesLead] = useState<{ id: number; client_name: string } | null>(null);
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const debouncedSearch = useDebouncedValue(search, 300);
 
     const { data: leadsResponse, isLoading } = useQuery({
-        queryKey: ['admin', 'leads', { page, search: debouncedSearch }],
+        queryKey: ['admin', 'leads', { page, search: debouncedSearch, source: sourceFilter }],
         queryFn: async () => {
             const res = await apiClient.get('/leads', {
-                params: { page, search: debouncedSearch || undefined },
+                params: {
+                    page,
+                    search: debouncedSearch || undefined,
+                    source: sourceFilter || undefined,
+                },
             });
             return res.data;
         },
@@ -340,7 +345,7 @@ export const LeadsPage: React.FC = () => {
             </div>
 
             {/* Filter */}
-            <div className="bg-[var(--surface-primary)] rounded-[var(--radius-lg)] border border-[var(--border-default)] p-4 shadow-[var(--shadow-xs)] flex items-center justify-between">
+            <div className="bg-[var(--surface-primary)] rounded-[var(--radius-lg)] border border-[var(--border-default)] p-4 shadow-[var(--shadow-xs)] flex flex-wrap items-center justify-between gap-3">
                 <div className="relative w-full sm:w-80">
                     <Search className="absolute start-3 top-2.5 h-4 w-4 text-[var(--text-muted)]" />
                     <input
@@ -353,6 +358,19 @@ export const LeadsPage: React.FC = () => {
                         }}
                         className="w-full ps-9 pe-3 py-1.5 text-xs rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-primary)] text-[var(--text-primary)] focus:outline-hidden focus:border-[var(--tenant-primary)]"
                     />
+                </div>
+                <div className="flex items-center gap-2">
+                    <select
+                        value={sourceFilter}
+                        onChange={(e) => {
+                            setSourceFilter(e.target.value);
+                            setPage(1);
+                        }}
+                        className="px-3 py-1.5 text-xs rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-primary)] text-[var(--text-primary)] focus:outline-hidden focus:border-[var(--tenant-primary)]"
+                    >
+                        <option value="">{t('leads.filter_all', { defaultValue: 'كل العملاء (الطلبات + الحاسبة)' })}</option>
+                        <option value="calculator">{t('leads.filter_calculator', { defaultValue: 'عملاء الحاسبة فقط' })}</option>
+                    </select>
                 </div>
             </div>
 

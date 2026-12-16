@@ -70,16 +70,24 @@ function Hero({ data }: { data?: SkHomeData | null }) {
   const slides = data?.hero_slides ?? []
   const [activeIdx, setActiveIdx] = useState(0)
 
-  const activeSlide = slides[activeIdx] || null
+  const activeSlide = slides[activeIdx] || slides[0] || null
   const heroSection = data?.page_sections?.hero
 
-  // Dynamic values with fallbacks to translations
+  // Dynamic values from hero_slides with fallbacks to hero section / translations
   const eyebrow = activeSlide?.badge || heroSection?.badge || t('home.eyebrow')
   const title = activeSlide?.title || heroSection?.title || t('home.title')
-  const subtitle = activeSlide?.description || activeSlide?.subtitle || heroSection?.subtitle || t('home.subtitle')
+  const subtitle = activeSlide?.description || heroSection?.description || heroSection?.subtitle || t('home.subtitle')
   const primaryBtnText = activeSlide?.button_text || heroSection?.button_text || t('home.exploreCars')
   const primaryBtnUrl = normalizeStoreUrl(activeSlide?.button_url || heroSection?.button_url, '/cars')
+  const secondaryBtnText = activeSlide?.secondary_button_text || t('home.exploreFinance')
+  const secondaryBtnUrl = normalizeStoreUrl(activeSlide?.secondary_button_url, '/blog/car-finance-guide')
+  const stageText = activeSlide?.subtitle || t('home.stageText')
   const slideImage = activeSlide?.image_desktop || activeSlide?.image || data?.hero?.image || asset('/images/cars/cayenne-gts.png')
+  const stageCarName = activeSlide?.stage_car_name || activeSlide?.card_title || 'PORSCHE CAYENNE GTS'
+  const stageCarTag = activeSlide?.stage_car_tag || '2024 / SUV'
+  const cardSubtitle = activeSlide?.card_subtitle || 'Porsche · 2024'
+  const cardTitle = activeSlide?.card_title || 'Cayenne GTS'
+  const cardMonthlyPrice = activeSlide?.card_monthly_price ?? 10600
 
   return (
     <section className="bg-ink">
@@ -101,11 +109,11 @@ function Hero({ data }: { data?: SkHomeData | null }) {
                 {primaryBtnText}
               </Button>
               <Button
-                to="/blog/car-finance-guide"
+                to={secondaryBtnUrl}
                 variant="outline-dark"
                 className="h-10 flex-auto whitespace-nowrap max-sm:px-3 max-sm:text-[13px] sm:h-[52px] sm:flex-none sm:min-w-[232px]"
               >
-                {t('home.exploreFinance')}
+                {secondaryBtnText}
               </Button>
             </div>
             <p className="mt-7 text-small whitespace-pre text-silver">{t('home.ways')}</p>
@@ -132,7 +140,7 @@ function Hero({ data }: { data?: SkHomeData | null }) {
           <div className="relative mt-4 lg:mt-[45px] lg:self-start">
             <div className="relative h-[300px] rounded-3xl bg-gold sm:h-[394px]" dir="ltr">
               <p className="absolute top-3 left-[22px] text-[40px] leading-[52px] font-extrabold whitespace-pre-line text-bronze sm:text-display">
-                {activeSlide?.subtitle || t('home.stageText')}
+                {stageText}
               </p>
               <img
                 src={slideImage}
@@ -140,10 +148,10 @@ function Hero({ data }: { data?: SkHomeData | null }) {
                 className="absolute top-[54px] left-0 h-[220px] w-full object-contain sm:-left-[26px] sm:h-[350px] sm:w-[670px] sm:max-w-none"
               />
               <span className="absolute bottom-[30px] left-6 text-small text-ink">
-                {activeSlide ? activeSlide.title : 'PORSCHE CAYENNE GTS'}
+                {stageCarName}
               </span>
               <span className="absolute right-6 bottom-[30px] text-small text-ink">
-                {activeSlide?.badge || '2024 / SUV'}
+                {stageCarTag}
               </span>
             </div>
             <Link
@@ -151,12 +159,12 @@ function Hero({ data }: { data?: SkHomeData | null }) {
               className="absolute inset-x-4 -bottom-[69px] flex items-center justify-between rounded-2xl bg-cream px-6 py-4 shadow-sm sm:inset-x-[28px]"
             >
               <div>
-                <p className="text-small text-muted">Porsche · 2024</p>
-                <p className="text-h3 font-bold text-ink">Cayenne GTS</p>
+                <p className="text-small text-muted">{cardSubtitle}</p>
+                <p className="text-h3 font-bold text-ink">{cardTitle}</p>
               </div>
               <div className="text-end">
                 <p className="text-small text-muted">{t('common.monthly')}</p>
-                <p className="text-h3 font-bold text-ink">{sar(10600)}</p>
+                <p className="text-h3 font-bold text-ink">{sar(cardMonthlyPrice)}</p>
               </div>
             </Link>
           </div>

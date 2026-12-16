@@ -12,6 +12,7 @@ use App\Models\BrandType;
 use App\Models\CarCategory;
 use App\Models\CarModel;
 use App\Models\CarType;
+use App\Models\Employee;
 use App\Models\Feature;
 use App\Models\Offer;
 use App\Models\SafetyFeature;
@@ -29,11 +30,22 @@ class CatalogSubModuleController extends ApiBaseController
         parent::__construct($responseBuilder);
     }
 
+    private function authorizePermission(string $permission): void
+    {
+        /** @var Employee|null $employee */
+        $employee = request()->user('employee');
+        if (! $employee || (! $employee->isAdmin() && ! $employee->checkPermissionTo($permission, 'employee'))) {
+            abort(403, 'Unauthorized action.');
+        }
+    }
+
     // ==========================================
     // CAR MODELS
     // ==========================================
     public function modelsIndex(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-cars');
+
         $query = CarModel::query()->with('brand')->withCount('cars');
 
         if ($request->filled('brand_id')) {
@@ -51,6 +63,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function modelsStore(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-cars');
+
         $data = $request->validate([
             'brand_id' => 'required|exists:brands,id',
             'name' => 'required',
@@ -64,6 +78,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function modelsUpdate(Request $request, CarModel $model): ApiResponse
     {
+        $this->authorizePermission('manage-cars');
+
         $data = $request->validate([
             'brand_id' => 'sometimes|exists:brands,id',
             'name' => 'sometimes',
@@ -79,6 +95,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function modelsDestroy(CarModel $model): ApiResponse
     {
+        $this->authorizePermission('manage-cars');
+
         if ($model->cars()->exists()) {
             return $this->respondError('لا يمكن حذف الموديل: مرتبط بسيارات مسجلة', 422);
         }
@@ -92,6 +110,8 @@ class CatalogSubModuleController extends ApiBaseController
     // ==========================================
     public function brandTypesIndex(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-brand-types');
+
         $query = BrandType::query()->withCount('brands');
         if ($request->filled('search')) {
             $s = trim((string) $request->input('search'));
@@ -104,6 +124,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function brandTypesStore(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-brand-types');
+
         $data = $request->validate([
             'name' => 'required',
             'sort_order' => 'nullable|integer',
@@ -120,6 +142,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function brandTypesUpdate(Request $request, BrandType $brandType): ApiResponse
     {
+        $this->authorizePermission('manage-brand-types');
+
         $data = $request->validate([
             'name' => 'sometimes',
             'sort_order' => 'nullable|integer',
@@ -138,6 +162,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function brandTypesDestroy(BrandType $brandType): ApiResponse
     {
+        $this->authorizePermission('manage-brand-types');
+
         if ($brandType->brands()->exists()) {
             return $this->respondError('لا يمكن حذف نوع الماركة: مرتبط بماركات مسجلة', 422);
         }
@@ -151,6 +177,8 @@ class CatalogSubModuleController extends ApiBaseController
     // ==========================================
     public function categoriesIndex(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-car-categories');
+
         $query = CarCategory::query()->withCount('cars');
         if ($request->filled('search')) {
             $s = trim((string) $request->input('search'));
@@ -163,6 +191,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function categoriesStore(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-car-categories');
+
         $data = $request->validate([
             'name' => 'required',
             'sort_order' => 'nullable|integer',
@@ -179,6 +209,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function categoriesUpdate(Request $request, CarCategory $category): ApiResponse
     {
+        $this->authorizePermission('manage-car-categories');
+
         $data = $request->validate([
             'name' => 'sometimes',
             'sort_order' => 'nullable|integer',
@@ -197,6 +229,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function categoriesDestroy(CarCategory $category): ApiResponse
     {
+        $this->authorizePermission('manage-car-categories');
+
         if ($category->cars()->exists()) {
             return $this->respondError('لا يمكن حذف التصنيف: مرتبط بسيارات مسجلة', 422);
         }
@@ -210,6 +244,8 @@ class CatalogSubModuleController extends ApiBaseController
     // ==========================================
     public function carTypesIndex(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-car-types');
+
         $query = CarType::query();
         if ($request->filled('search')) {
             $s = trim((string) $request->input('search'));
@@ -222,6 +258,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function carTypesStore(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-car-types');
+
         $data = $request->validate([
             'name' => 'required',
             'sort_order' => 'nullable|integer',
@@ -238,6 +276,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function carTypesUpdate(Request $request, CarType $carType): ApiResponse
     {
+        $this->authorizePermission('manage-car-types');
+
         $data = $request->validate([
             'name' => 'sometimes',
             'sort_order' => 'nullable|integer',
@@ -256,6 +296,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function carTypesDestroy(CarType $carType): ApiResponse
     {
+        $this->authorizePermission('manage-car-types');
+
         $carType->delete();
 
         return $this->respondSuccess(null, 'Car type deleted');
@@ -266,11 +308,15 @@ class CatalogSubModuleController extends ApiBaseController
     // ==========================================
     public function specsIndex(): ApiResponse
     {
+        $this->authorizePermission('manage-specifications');
+
         return $this->respondSuccess(Specification::latest()->get(), 'Specifications retrieved');
     }
 
     public function specsStore(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-specifications');
+
         $data = $request->validate([
             'name' => 'required',
             'icon' => 'nullable|string',
@@ -282,6 +328,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function specsUpdate(Request $request, Specification $spec): ApiResponse
     {
+        $this->authorizePermission('manage-specifications');
+
         $data = $request->validate([
             'name' => 'sometimes',
             'icon' => 'nullable|string',
@@ -293,6 +341,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function specsDestroy(Specification $spec): ApiResponse
     {
+        $this->authorizePermission('manage-specifications');
+
         $spec->delete();
 
         return $this->respondSuccess(null, 'Specification deleted');
@@ -300,11 +350,15 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function featuresIndex(): ApiResponse
     {
+        $this->authorizePermission('manage-features');
+
         return $this->respondSuccess(Feature::latest()->get(), 'Features retrieved');
     }
 
     public function featuresStore(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-features');
+
         $data = $request->validate([
             'name' => 'required',
             'icon' => 'nullable|string',
@@ -316,6 +370,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function featuresUpdate(Request $request, Feature $feature): ApiResponse
     {
+        $this->authorizePermission('manage-features');
+
         $data = $request->validate([
             'name' => 'sometimes',
             'icon' => 'nullable|string',
@@ -327,6 +383,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function featuresDestroy(Feature $feature): ApiResponse
     {
+        $this->authorizePermission('manage-features');
+
         $feature->delete();
 
         return $this->respondSuccess(null, 'Feature deleted');
@@ -334,11 +392,15 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function safetyIndex(): ApiResponse
     {
+        $this->authorizePermission('manage-safety-features');
+
         return $this->respondSuccess(SafetyFeature::latest()->get(), 'Safety features retrieved');
     }
 
     public function safetyStore(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-safety-features');
+
         $data = $request->validate([
             'name' => 'required',
             'icon' => 'nullable|string',
@@ -350,6 +412,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function safetyUpdate(Request $request, SafetyFeature $safety): ApiResponse
     {
+        $this->authorizePermission('manage-safety-features');
+
         $data = $request->validate([
             'name' => 'sometimes',
             'icon' => 'nullable|string',
@@ -361,6 +425,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function safetyDestroy(SafetyFeature $safety): ApiResponse
     {
+        $this->authorizePermission('manage-safety-features');
+
         $safety->delete();
 
         return $this->respondSuccess(null, 'Safety feature deleted');
@@ -371,6 +437,8 @@ class CatalogSubModuleController extends ApiBaseController
     // ==========================================
     public function offersIndex(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-offers');
+
         $query = Offer::query()->with('car');
         if ($request->filled('search')) {
             $s = trim((string) $request->input('search'));
@@ -383,6 +451,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function offersStore(Request $request): ApiResponse
     {
+        $this->authorizePermission('manage-offers');
+
         $data = $request->validate([
             'title' => 'required',
             'description' => 'nullable',
@@ -412,6 +482,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function offersUpdate(Request $request, Offer $offer): ApiResponse
     {
+        $this->authorizePermission('manage-offers');
+
         $data = $request->validate([
             'title' => 'sometimes',
             'description' => 'nullable',
@@ -441,6 +513,8 @@ class CatalogSubModuleController extends ApiBaseController
 
     public function offersDestroy(Offer $offer): ApiResponse
     {
+        $this->authorizePermission('manage-offers');
+
         $offer->delete();
 
         return $this->respondSuccess(null, 'Offer deleted');
