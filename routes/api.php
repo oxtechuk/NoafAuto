@@ -194,6 +194,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::put('content/legal-pages/{slug}', [V1CmsController::class, 'legalPagesUpdate'])->name('content.legal-pages.update');
 
         Route::get('settings', [V1SettingController::class, 'index'])->name('settings.index');
+        Route::get('settings/images/stats', [V1SettingController::class, 'imageStats'])->name('settings.images.stats');
+        Route::post('settings/images/optimize', [V1SettingController::class, 'optimizeImages'])->name('settings.images.optimize');
         Route::get('settings/{key}', [V1SettingController::class, 'show'])->name('settings.show');
         Route::put('settings', [V1SettingController::class, 'update'])->name('settings.update');
         Route::post('settings', [V1SettingController::class, 'update'])->name('settings.store');

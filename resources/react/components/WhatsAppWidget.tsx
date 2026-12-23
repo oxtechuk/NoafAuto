@@ -6,13 +6,23 @@ export default function WhatsAppWidget() {
   const direction = useLanguageStore((s) => s.direction);
   const language = useLanguageStore((s) => s.language);
 
-  if (!loaded || !settings?.contact?.whatsapp) {
+  const floatingWidgets = settings?.floating_widgets;
+  const rawWhatsapp = (floatingWidgets?.whatsapp || settings?.contact?.whatsapp || "").trim();
+
+  if (!loaded || floatingWidgets?.enabled === false || !rawWhatsapp) {
     return null;
   }
 
-  // Format whatsapp number to ensure it works with the WhatsApp api
-  const rawPhone = settings.contact.whatsapp.replace(/\D/g, "");
-  const whatsappUrl = `https://api.whatsapp.com/send?phone=${rawPhone}`;
+  let whatsappUrl: string;
+  if (/^https?:\/\//i.test(rawWhatsapp)) {
+    whatsappUrl = rawWhatsapp;
+  } else {
+    const rawPhone = rawWhatsapp.replace(/\D/g, "");
+    const message = (floatingWidgets?.whatsapp_message || "").trim();
+    whatsappUrl = message
+      ? `https://wa.me/${rawPhone}?text=${encodeURIComponent(message)}`
+      : `https://api.whatsapp.com/send?phone=${rawPhone}`;
+  }
 
   const tooltipText = language === "ar" ? "تواصل معنا عبر واتساب" : "Contact us on WhatsApp";
 

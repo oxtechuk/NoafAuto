@@ -15,7 +15,7 @@ import { toCar } from '@/sitekit-sdk/mappers'
 import type { SkCar, SkHomeData } from '@/sitekit-sdk/types'
 import { sar } from '@/lib/format'
 
-const cardW = 'w-[300px] shrink-0 snap-start sm:w-[355px]'
+const cardW = 'w-[88%] max-w-[340px] shrink-0 snap-start sm:w-[355px] sm:max-w-none'
 
 /** Normalize legacy/CMS route paths (e.g. /calculator -> /finance/calculator) */
 function normalizeStoreUrl(url?: string | null, fallback = '/cars'): string {

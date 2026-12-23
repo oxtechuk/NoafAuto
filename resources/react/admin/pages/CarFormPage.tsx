@@ -392,7 +392,7 @@ export const CarFormPage: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
                     <Link
-                        to="/`cars"
+                        to="/cars"
                         className="p-2 rounded-[var(--radius-md)] border border-[var(--border-default)] bg-[var(--surface-primary)] text-[var(--text-secondary)] hover:text-[var(--tenant-primary)] hover:border-[var(--tenant-primary)]/40 transition-colors"
                         title={t('car_form.back_to_cars')}
                     >

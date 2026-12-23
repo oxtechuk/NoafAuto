@@ -538,7 +538,7 @@ const AdminLayoutInner: React.FC = () => {
                 <div className="p-3 border-t border-white/10 shrink-0 space-y-1">
                     {isAdmin && (
                     <NavLink
-                        to="/`settings"
+                        to="/settings"
                         onClick={() => setSidebarOpen(false)}
                         className={({ isActive }) =>
                             `flex items-center gap-2.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors ${isActive

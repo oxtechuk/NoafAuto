@@ -11,6 +11,7 @@ use App\Http\Requests\Api\V1\Settings\SettingUpdateRequest;
 use App\Models\Setting;
 use App\Services\Cache\BaseCacheService;
 use App\Services\ImageOptimizerService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -205,5 +206,35 @@ class SettingController extends ApiBaseController
         $allSettings = Setting::all()->pluck('value', 'key');
 
         return $this->respondSuccess($allSettings, 'Settings updated successfully');
+    }
+
+    public function imageStats(): ApiResponse
+    {
+        Gate::authorize('viewAny', Setting::class);
+
+        $stats = $this->imageOptimizer->getUnoptimizedStats(0);
+
+        return $this->respondSuccess($stats, 'Image stats retrieved successfully');
+    }
+
+    public function optimizeImages(Request $request): ApiResponse
+    {
+        Gate::authorize('update', Setting::class);
+
+        $validated = $request->validate([
+            'min_size_kb' => ['nullable', 'integer', 'min:0', 'max:50000'],
+            'quality' => ['nullable', 'integer', 'min:40', 'max:95'],
+            'max_width' => ['nullable', 'integer', 'min:400', 'max:3840'],
+        ]);
+
+        @set_time_limit(300);
+
+        $result = $this->imageOptimizer->optimizeExistingToWebp(
+            (int) ($validated['min_size_kb'] ?? 0),
+            (int) ($validated['max_width'] ?? ImageOptimizerService::MAX_WIDTH),
+            (int) ($validated['quality'] ?? ImageOptimizerService::QUALITY),
+        );
+
+        return $this->respondSuccess($result, 'Images optimized successfully');
     }
 }

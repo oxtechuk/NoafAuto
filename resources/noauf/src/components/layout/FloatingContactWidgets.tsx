@@ -8,7 +8,11 @@ import { SITE } from '@/lib/constants'
 
 /** Clean a phone number for wa.me links */
 function formatWhatsAppUrl(rawNumber: string, message: string): string {
-  const digits = rawNumber.replace(/\D/g, '')
+  const trimmed = rawNumber.trim()
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed
+  }
+  const digits = trimmed.replace(/\D/g, '')
   let international = digits
   if (digits.startsWith('05')) {
     international = '966' + digits.slice(1)

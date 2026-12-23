@@ -13,6 +13,14 @@ export interface IContactInfo {
   address: string;
 }
 
+export interface IFloatingWidgetsSettings {
+  enabled?: boolean;
+  whatsapp?: string;
+  whatsapp_message?: string;
+  phone?: string;
+  show_badge?: boolean;
+}
+
 export interface ISettingsData {
   logo: string;
   header_logo?: string;
@@ -26,5 +34,6 @@ export interface ISettingsData {
   contact: IContactInfo; 
   social_media: ISocialMediaItem[];
   about_branches?: IAboutBranch[];
+  floating_widgets?: IFloatingWidgetsSettings;
   calculator_default_interest_rate?: string | number;
 }

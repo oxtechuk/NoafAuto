@@ -179,6 +179,19 @@ export const SettingsPage: React.FC = () => {
     const [saving, setSaving] = useState(false);
     const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+    const [imageStats, setImageStats] = useState<{ count: number; total_mb: number; gd_supported: boolean } | null>(null);
+    const [optimizingImages, setOptimizingImages] = useState(false);
+    const [optimizeQuality, setOptimizeQuality] = useState(80);
+    const [optimizeMinSizeKb, setOptimizeMinSizeKb] = useState(0);
+    const [optimizeResult, setOptimizeResult] = useState<{
+        scanned: number;
+        converted: number;
+        skipped: number;
+        failed: number;
+        saved_mb: number;
+        saved_percent: number;
+    } | null>(null);
+
     const parseJsonOrArray = (val: any): any[] => {
         if (!val) return [];
         if (Array.isArray(val)) return val;
@@ -231,8 +244,52 @@ export const SettingsPage: React.FC = () => {
         }
     };
 
+    const fetchImageStats = async () => {
+        try {
+            const res = await apiClient.get<any>('/api/v1/settings/images/stats');
+            if (res.data?.data) {
+                setImageStats(res.data.data);
+            }
+        } catch {
+            // ignore stats error
+        }
+    };
+
+    const handleOptimizeImages = async () => {
+        if (!confirm('سيتم ضغط صور JPG و PNG وتحويلها إلى WebP مع حفظ نسخة احتياطية من الصور الأصلية وتحديث روابط قاعدة البيانات تلقائياً. هل تريد المتابعة؟')) {
+            return;
+        }
+        setOptimizingImages(true);
+        setOptimizeResult(null);
+        setStatusMessage(null);
+        try {
+            const res = await apiClient.post<any>('/api/v1/settings/images/optimize', {
+                min_size_kb: Number(optimizeMinSizeKb) || 0,
+                quality: Number(optimizeQuality) || 80,
+            });
+            const data = res.data?.data;
+            if (data) {
+                setOptimizeResult(data);
+            }
+            setStatusMessage({
+                type: 'success',
+                text: `تم ضغط وتحويل ${data?.converted ?? 0} صورة إلى WebP وتوفير ${data?.saved_mb ?? 0} MB.`,
+            });
+            await fetchImageStats();
+            await fetchSettings();
+        } catch (err: any) {
+            setStatusMessage({
+                type: 'error',
+                text: err.response?.data?.message || err.message || 'تعذر تنفيذ عملية ضغط الصور.',
+            });
+        } finally {
+            setOptimizingImages(false);
+        }
+    };
+
     useEffect(() => {
         fetchSettings();
+        fetchImageStats();
     }, []);
 
     const switchTab = (tab: TabKey) => {
@@ -679,6 +736,93 @@ export const SettingsPage: React.FC = () => {
                                                     onChange={(e) => handleChange('auto_assign_bookings', e.target.checked ? '1' : '0')}
                                                     className="h-4 w-4 rounded border-slate-300 text-[var(--tenant-primary)] focus:ring-[var(--tenant-primary)] cursor-pointer"
                                                 />
+                                            </div>
+
+                                            <div className="sm:col-span-2 p-4 bg-slate-100/70 rounded-xl space-y-3 border border-slate-200/70">
+                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                    <div>
+                                                        <p className="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                                                            <Images className="h-4 w-4 text-[var(--tenant-primary)]" />
+                                                            <span>ضغط الصور وتحويلها إلى WebP</span>
+                                                        </p>
+                                                        <p className="text-[11px] text-slate-500 mt-0.5">
+                                                            يحوّل صور JPG و PNG الموجودة إلى صيغة WebP أخف حجماً ويحدّث الروابط في قاعدة البيانات تلقائياً (مع حفظ نسخة احتياطية في backup_originals).
+                                                        </p>
+                                                        {imageStats && (
+                                                            <p className="text-[11px] font-semibold text-slate-700 mt-1">
+                                                                {imageStats.count > 0
+                                                                    ? `يوجد ${imageStats.count} صورة JPG/PNG غير مضغوطة (${imageStats.total_mb} MB)`
+                                                                    : 'كل الصور الحالية بصيغة WebP أو لا توجد صور JPG/PNG للتحويل.'}
+                                                                {!imageStats.gd_supported && (
+                                                                    <span className="text-rose-600 ms-2">
+                                                                        (مكتبة GD / WebP غير مفعلة على السيرفر)
+                                                                    </span>
+                                                                )}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={handleOptimizeImages}
+                                                        disabled={optimizingImages || !canManage || (imageStats ? !imageStats.gd_supported : false)}
+                                                        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[var(--tenant-primary)] text-white text-xs font-bold hover:opacity-90 disabled:opacity-50 transition-opacity cursor-pointer shrink-0"
+                                                    >
+                                                        {optimizingImages ? (
+                                                            <>
+                                                                <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                                                                <span>جاري الضغط والتحويل...</span>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <Sparkles className="h-3.5 w-3.5" />
+                                                                <span>ضغط الصور وتحويلها إلى WebP</span>
+                                                            </>
+                                                        )}
+                                                    </button>
+                                                </div>
+
+                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                                    <div>
+                                                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                                            جودة الضغط (40 - 95)
+                                                        </label>
+                                                        <input
+                                                            type="number"
+                                                            min={40}
+                                                            max={95}
+                                                            value={optimizeQuality}
+                                                            onChange={(e) => setOptimizeQuality(Number(e.target.value))}
+                                                            className="w-full px-3 py-1.5 text-xs rounded-lg bg-white border border-slate-200 focus:outline-hidden focus:ring-1 focus:ring-[var(--tenant-primary)]"
+                                                            dir="ltr"
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                                            الحد الأدنى لحجم الصورة (KB) — 0 للكل
+                                                        </label>
+                                                        <input
+                                                            type="number"
+                                                            min={0}
+                                                            max={50000}
+                                                            value={optimizeMinSizeKb}
+                                                            onChange={(e) => setOptimizeMinSizeKb(Number(e.target.value))}
+                                                            className="w-full px-3 py-1.5 text-xs rounded-lg bg-white border border-slate-200 focus:outline-hidden focus:ring-1 focus:ring-[var(--tenant-primary)]"
+                                                            dir="ltr"
+                                                        />
+                                                    </div>
+                                                </div>
+
+                                                {optimizeResult && (
+                                                    <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] flex flex-wrap gap-x-4 gap-y-1 font-semibold">
+                                                        <span>تم فحص: {optimizeResult.scanned}</span>
+                                                        <span>تم تحويل: {optimizeResult.converted}</span>
+                                                        <span>تم تخطي: {optimizeResult.skipped}</span>
+                                                        {optimizeResult.failed > 0 && (
+                                                            <span className="text-rose-700">فشل: {optimizeResult.failed}</span>
+                                                        )}
+                                                        <span>تم توفير: {optimizeResult.saved_mb} MB ({optimizeResult.saved_percent}%)</span>
+                                                    </div>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
